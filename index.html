@@ -1580,13 +1580,13 @@ color:#fff;
           </div>
           <div class="nikolaus-roster-label">FELDSPIELER · BESTE POSITION</div>
           <ol class="nikolaus-player-list">
-            <li><span class="nikolaus-player-name">Florian</span><span class="nikolaus-position-tag">Abwehr</span></li>
-            <li><span class="nikolaus-player-name">Lukas B.</span><span class="nikolaus-position-tag">Mittelfeld</span></li>
-            <li><span class="nikolaus-player-name">Maxim</span><span class="nikolaus-position-tag">Sturm</span></li>
-            <li><span class="nikolaus-player-name">Tamino</span><span class="nikolaus-position-tag">Abwehr</span></li>
-            <li><span class="nikolaus-player-name">Frederik</span><span class="nikolaus-position-tag">Mittelfeld</span></li>
-            <li><span class="nikolaus-player-name">Lucas S.</span><span class="nikolaus-position-tag">Abwehr</span></li>
-            <li><span class="nikolaus-player-name">Noah</span><span class="nikolaus-position-tag">Sturm</span></li>
+            <li data-nikolaus-player="Florian"><span class="nikolaus-player-name">Florian</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Lukas Bühling"><span class="nikolaus-player-name">Lukas B.</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Maxim"><span class="nikolaus-player-name">Maxim</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Tamino"><span class="nikolaus-player-name">Tamino</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Frederik"><span class="nikolaus-player-name">Frederik</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Lucas Stegmair"><span class="nikolaus-player-name">Lucas S.</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Noah"><span class="nikolaus-player-name">Noah</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
           </ol>
         </section>
         <section class="nikolaus-team nikolaus-team-yellow" aria-labelledby="nikolausTeamYellowTitle">
@@ -1602,13 +1602,13 @@ color:#fff;
           </div>
           <div class="nikolaus-roster-label">FELDSPIELER · BESTE POSITION</div>
           <ol class="nikolaus-player-list">
-            <li><span class="nikolaus-player-name">Jonas</span><span class="nikolaus-position-tag">Abwehr / Mittelfeld</span></li>
-            <li><span class="nikolaus-player-name">Kristof</span><span class="nikolaus-position-tag">Mittelfeld</span></li>
-            <li><span class="nikolaus-player-name">Bastian</span><span class="nikolaus-position-tag">Abwehr</span></li>
-            <li><span class="nikolaus-player-name">Ali</span><span class="nikolaus-position-tag">Sturm</span></li>
-            <li><span class="nikolaus-player-name">Ludwig</span><span class="nikolaus-position-tag">Sturm</span></li>
-            <li><span class="nikolaus-player-name">Emin</span><span class="nikolaus-position-tag">Mittelfeld</span></li>
-            <li><span class="nikolaus-player-name">Lukas K.</span><span class="nikolaus-position-tag">Abwehr</span></li>
+            <li data-nikolaus-player="Jonas"><span class="nikolaus-player-name">Jonas</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Kristof"><span class="nikolaus-player-name">Kristof</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Bastian"><span class="nikolaus-player-name">Bastian</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Ali"><span class="nikolaus-player-name">Ali</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Ludwig"><span class="nikolaus-player-name">Ludwig</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Emin"><span class="nikolaus-player-name">Emin</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Lukas Kreitmair"><span class="nikolaus-player-name">Lukas K.</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
           </ol>
         </section>
       </div>
@@ -2419,6 +2419,7 @@ async function loadPlayersFromExcel(){
     if(typeof renderRoster === "function") renderRoster();
     if(typeof renderStrengthGroupPlayerSelection === "function") renderStrengthGroupPlayerSelection();
     if(typeof renderTeamPlayerSelection === "function") renderTeamPlayerSelection();
+    if(typeof renderNikolausPlayerPositions === "function") renderNikolausPlayerPositions();
     return true;
   }catch(err){
     console.warn("Spielerwerte/Positionsprioritäten aus Excel konnten nicht geladen werden:",err);
@@ -2427,6 +2428,7 @@ async function loadPlayersFromExcel(){
     window.u11PlayersFromExcel = 0;
     window.u11PriorityFromExcel = false;
     if(typeof renderPlayerRoster === "function") renderPlayerRoster();
+    if(typeof renderNikolausPlayerPositions === "function") renderNikolausPlayerPositions();
     return false;
   }
 }
@@ -2578,6 +2580,102 @@ function displayName(p){
   if(firstNameOnly.has(parts[0])) return parts[0];
   if(parts.length >= 2) return parts[0] + " " + parts[1][0] + ".";
   return String(p);
+}
+
+// Die Nikolausturnier-Übersicht verwendet immer die erste passende Feldspieler-
+// Positionspriorität aus dem Excel-Blatt „Positionspriorität“.
+function renderNikolausPlayerPositions(){
+  document.querySelectorAll("#nikolausTournamentMode [data-nikolaus-player]").forEach(row => {
+    const playerId = internalPlayerName(row.dataset.nikolausPlayer);
+    const nameEl = row.querySelector(".nikolaus-player-name");
+    const positionEl = row.querySelector(".nikolaus-position-tag");
+    if(nameEl) nameEl.textContent = displayName(playerId);
+    if(!positionEl) return;
+
+    const priority = getPositionPriority(playerId);
+    const bestFieldPosition = priority.find(pos => ["AB","MF","ST","SM"].includes(pos));
+    const hasLoadedExcel = typeof window.u11PlayersFromExcel === "number";
+    positionEl.textContent = bestFieldPosition
+      ? (POS_NAMES[bestFieldPosition] || bestFieldPosition)
+      : (hasLoadedExcel ? "Keine Position hinterlegt" : "Wird aus Excel geladen …");
+  });
+}
+
+function applyNikolausPositionPrioritiesFromWorkbook(book){
+  const normalizeHeader = value => String(value ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/\s+/g, "").trim();
+  const sheetName = book.SheetNames.find(name => normalizeHeader(name) === "positionsprioritat") || book.SheetNames[1];
+  if(!sheetName || !book.Sheets[sheetName]) return false;
+
+  const matrix = XLSX.utils.sheet_to_json(book.Sheets[sheetName], {header:1, defval:null});
+  let headerIndex = -1;
+  for(let i=0;i<matrix.length;i++){
+    const headers = (matrix[i] || []).map(normalizeHeader);
+    if(headers.includes("spieler") && headers.includes("prioritat1")){
+      headerIndex = i;
+      break;
+    }
+  }
+  if(headerIndex < 0) return false;
+
+  const headers = matrix[headerIndex].map(normalizeHeader);
+  const playerCol = headers.indexOf("spieler");
+  const priorityCols = ["prioritat1","prioritat2","prioritat3"].map(key => headers.indexOf(key));
+  const positionCodes = {
+    torwart:"TW", abwehr:"AB", mittelfeld:"MF", sturm:"ST", spielmacher:"SM"
+  };
+
+  // Leeren, damit auch entfernte oder in Excel zurückgesetzte Prioritäten
+  // beim nächsten Aufruf korrekt übernommen werden.
+  Object.values(PLAYERS).forEach(player => { player.positions = []; });
+
+  for(let i=headerIndex+1;i<matrix.length;i++){
+    const row = matrix[i] || [];
+    const excelName = String(playerCol >= 0 ? (row[playerCol] ?? "") : "").trim();
+    if(!excelName) continue;
+    const playerId = internalPlayerName(excelName);
+    if(!PLAYERS[playerId]) continue;
+    const ordered = priorityCols
+      .filter(index => index >= 0)
+      .map(index => String(row[index] ?? "").trim())
+      .filter(Boolean)
+      .map(label => positionCodes[normalizeHeader(label)])
+      .filter(Boolean);
+    PLAYERS[playerId].positions = [...new Set(ordered)];
+  }
+  window.u11PriorityFromExcel = true;
+  return true;
+}
+
+let nikolausPositionRefreshPromise = null;
+async function refreshNikolausPositionPriorities(){
+  if(nikolausPositionRefreshPromise){
+    await nikolausPositionRefreshPromise;
+    return;
+  }
+  nikolausPositionRefreshPromise = (async () => {
+    try{
+      if(typeof XLSX === "undefined") throw new Error("Excel-Parser nicht geladen");
+      const response = await fetch(PLAYER_EXCEL_URL + "?nikolaus=" + Date.now(), {cache:"no-store"});
+      if(!response.ok) throw new Error("Spielerwerte.xlsx HTTP " + response.status);
+      const book = XLSX.read(await response.arrayBuffer(), {type:"array"});
+      if(!applyNikolausPositionPrioritiesFromWorkbook(book)){
+        throw new Error("Blatt Positionspriorität oder die Prioritätsspalten fehlen");
+      }
+      renderNikolausPlayerPositions();
+    }catch(error){
+      // Bereits geladene Positionen bleiben sichtbar, wenn die Aktualisierung
+      // vorübergehend nicht erreichbar ist.
+      console.warn("Nikolausturnier-Positionen konnten nicht aktualisiert werden:", error);
+      renderNikolausPlayerPositions();
+    }
+  })();
+  try{
+    await nikolausPositionRefreshPromise;
+  }finally{
+    nikolausPositionRefreshPromise = null;
+  }
 }
 
 /* ===================== Bewertungslogik v8 ===================== */
@@ -4178,6 +4276,10 @@ function renderMode(mode, options = {}){
     timerMode.style.display = mode === "timer" ? "block" : "none";
     matchHistoryMode.style.display = mode === "matchHistory" ? "block" : "none";
     document.getElementById("nikolausTournamentMode").style.display = mode === "nikolausTournament" ? "block" : "none";
+    if(mode === "nikolausTournament"){
+      renderNikolausPlayerPositions();
+      refreshNikolausPositionPriorities();
+    }
     playerRosterMode.style.display = mode === "playerRoster" ? "block" : "none";
     injuriesMode.style.display = mode === "injuries" ? "block" : "none";
     checklistMode.style.display = mode === "checklist" ? "block" : "none";
@@ -6319,7 +6421,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.252";
+  const APP_VERSION = "1.253";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -6479,6 +6581,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.252</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.253</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

@@ -1,3 +1,9 @@
+## V1.253
+- Die Positionsanzeige auf der Seite **„Nikolausturnier 2026“** wird jetzt dynamisch aus dem Excel-Blatt **„Positionspriorität“** erzeugt. Angezeigt wird die höchste hinterlegte Feldspieler-Priorität; Torwart-Prioritäten werden bei Feldspielern übersprungen.
+- Beim Öffnen der Nikolausturnier-Seite werden die Positionsprioritäten erneut direkt aus der aktuellen Excel-Datei geladen. Änderungen an Excel werden damit beim nächsten Öffnen der Seite übernommen, ohne dass die PWA neu veröffentlicht werden muss.
+- Die Torhüter bleiben separat aufgeführt und erhalten weiterhin keine Positionsanzeige.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.253** aktualisiert.
+
 ## V1.252
 - In der Nikolausturnier-Übersicht werden bei den beiden Torhütern keine Angaben zur besten oder bevorzugten Position mehr angezeigt.
 - Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.252** aktualisiert.
