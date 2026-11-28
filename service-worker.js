@@ -1,4 +1,4 @@
-const CACHE_NAME = "u11-coach-v1.253";
+const CACHE_NAME = "u11-coach-v1.257";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -43,6 +43,11 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+
+  // Externe Live-Datenquellen wie myTMAN werden direkt vom Browser angefragt.
+  // Der Service Worker darf fremde Antworten weder zwischenspeichern noch durch
+  // die lokale App-Seite ersetzen, wenn der Fremdabruf fehlschlägt.
+  if (url.origin !== self.location.origin) return;
 
   // Die Versionsdatei wird niemals aus dem Service-Worker-Cache bedient.
   // Der Zeitstempel in der URL und cache:no-store verhindern veraltete Versionsstände.

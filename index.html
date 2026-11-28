@@ -1035,6 +1035,15 @@ color:#fff;
   .nikolaus-plan-link-wrap{margin-top:16px;text-align:center;}
   .nikolaus-plan-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;border-radius:9px;background:var(--erdweg-red);color:#fff;font-size:13px;font-weight:800;text-decoration:none;text-align:center;}
   .nikolaus-plan-link:focus-visible{outline:3px solid #222;outline-offset:3px;}
+  .nikolaus-live-results{margin-top:22px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#fafafa;}
+  .nikolaus-live-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .nikolaus-live-results h3{margin:0 0 4px;font-size:16px;font-weight:900;color:var(--erdweg-black);}
+  .nikolaus-live-results p{margin:0;color:var(--ink-soft);font-size:12px;line-height:1.45;}
+  .nikolaus-live-meta{margin-top:8px;color:var(--ink-soft);font-size:11px;line-height:1.4;}
+  .nikolaus-refresh-button{min-height:40px;padding:9px 13px;border:0;border-radius:8px;background:var(--erdweg-red);color:#fff;font-size:12px;font-weight:800;cursor:pointer;}
+  .nikolaus-refresh-button:disabled{opacity:.6;cursor:wait;}
+  .nikolaus-result-cell{font-weight:900;white-space:nowrap;min-width:76px;color:var(--ink-soft);}
+  .nikolaus-result-cell.has-result{color:var(--erdweg-black);}
   .nikolaus-schedule{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);}
   .nikolaus-schedule h3{margin:0 0 6px;font-size:19px;font-weight:900;color:var(--erdweg-black);}
   .nikolaus-schedule-note{margin:0 0 16px;color:var(--ink-soft);font-size:12px;line-height:1.5;}
@@ -1310,7 +1319,7 @@ color:#fff;
             <tbody id="ligaTableBody"></tbody>
           </table>
         </div>
-        <div class="liga-table-note">Tabellenstand nach BFV-Screenshot vom 14.11.2026.</div>
+        <div class="liga-table-note">Tabellenstand nach dem BFV-Spieltag vom 22.11.2026.</div>
       </div>
 
       <div class="liga-section">
@@ -1615,37 +1624,48 @@ color:#fff;
       <div class="nikolaus-plan-link-wrap">
         <a class="nikolaus-plan-link" href="https://mytman.io/turnierplan/?turnier_id=12894" target="_blank" rel="noopener noreferrer">Turnierplan auf myTMAN öffnen ↗</a>
       </div>
+      <section class="nikolaus-live-results" aria-label="Live-Ergebnisabfrage">
+        <div class="nikolaus-live-results-head">
+          <div>
+            <h3>Live-Ergebnisse</h3>
+            <p id="nikolausLiveStatus" role="status" aria-live="polite">Ergebnisse werden beim Öffnen der Seite abgefragt …</p>
+          </div>
+          <button type="button" class="nikolaus-refresh-button" id="refreshNikolausResultsBtn">Spielstände aktualisieren</button>
+        </div>
+        <div class="nikolaus-live-meta" id="nikolausLiveMeta">Automatische Prüfung alle 60 Sekunden, solange diese Seite geöffnet ist.</div>
+      </section>
       <section class="nikolaus-schedule" aria-labelledby="nikolausScheduleTitle">
         <h3 id="nikolausScheduleTitle">Spielplan der U11</h3>
                 <h4>Hinrunde</h4>
         <div class="nikolaus-schedule-table-wrap">
           <table class="nikolaus-schedule-table">
-            <thead><tr><th>Nr.</th><th>Beginn</th><th>Begegnung</th></tr></thead>
+            <thead><tr><th>Nr.</th><th>Beginn</th><th>Begegnung</th><th>Ergebnis</th></tr></thead>
             <tbody>
-              <tr><td>2</td><td>13:54</td><td>SG Niederroth/Arnbach U11 – <strong>SpVgg Erdweg U11 (I)</strong></td></tr>
-              <tr><td>4</td><td>14:12</td><td><strong>SpVgg Erdweg U11 (II)</strong> – SV Odelzhausen U11</td></tr>
-              <tr><td>6</td><td>14:30</td><td><strong>SpVgg Erdweg U11 (I)</strong> – SV Odelzhausen U11</td></tr>
-              <tr><td>8</td><td>14:48</td><td>SG Niederroth/Arnbach U11 – <strong>SpVgg Erdweg U11 (II)</strong></td></tr>
-              <tr><td>10</td><td>15:06</td><td><strong>SpVgg Erdweg U11 (I)</strong> – <strong>SpVgg Erdweg U11 (II)</strong></td></tr>
-              <tr><td>12</td><td>15:24</td><td>SV Odelzhausen U11 – SG Niederroth/Arnbach U11</td></tr>
+              <tr data-mytman-match="2" data-mytman-home="SG Niederroth/Arnbach U11" data-mytman-away="SpVgg Erdweg U11 (I)"><td>2</td><td>13:54</td><td>SG Niederroth/Arnbach U11 – <strong>SpVgg Erdweg U11 (I)</strong></td><td class="nikolaus-result-cell" data-mytman-result="2">–</td></tr>
+              <tr data-mytman-match="4" data-mytman-home="SpVgg Erdweg U11 (II)" data-mytman-away="SV Odelzhausen U11"><td>4</td><td>14:12</td><td><strong>SpVgg Erdweg U11 (II)</strong> – SV Odelzhausen U11</td><td class="nikolaus-result-cell" data-mytman-result="4">–</td></tr>
+              <tr data-mytman-match="6" data-mytman-home="SpVgg Erdweg U11 (I)" data-mytman-away="SV Odelzhausen U11"><td>6</td><td>14:30</td><td><strong>SpVgg Erdweg U11 (I)</strong> – SV Odelzhausen U11</td><td class="nikolaus-result-cell" data-mytman-result="6">–</td></tr>
+              <tr data-mytman-match="8" data-mytman-home="SG Niederroth/Arnbach U11" data-mytman-away="SpVgg Erdweg U11 (II)"><td>8</td><td>14:48</td><td>SG Niederroth/Arnbach U11 – <strong>SpVgg Erdweg U11 (II)</strong></td><td class="nikolaus-result-cell" data-mytman-result="8">–</td></tr>
+              <tr data-mytman-match="10" data-mytman-home="SpVgg Erdweg U11 (I)" data-mytman-away="SpVgg Erdweg U11 (II)"><td>10</td><td>15:06</td><td><strong>SpVgg Erdweg U11 (I)</strong> – <strong>SpVgg Erdweg U11 (II)</strong></td><td class="nikolaus-result-cell" data-mytman-result="10">–</td></tr>
+              <tr data-mytman-match="12" data-mytman-home="SV Odelzhausen U11" data-mytman-away="SG Niederroth/Arnbach U11"><td>12</td><td>15:24</td><td>SV Odelzhausen U11 – SG Niederroth/Arnbach U11</td><td class="nikolaus-result-cell" data-mytman-result="12">–</td></tr>
             </tbody>
           </table>
         </div>
         <h4>Rückrunde</h4>
         <div class="nikolaus-schedule-table-wrap">
           <table class="nikolaus-schedule-table">
-            <thead><tr><th>Nr.</th><th>Beginn</th><th>Begegnung</th></tr></thead>
+            <thead><tr><th>Nr.</th><th>Beginn</th><th>Begegnung</th><th>Ergebnis</th></tr></thead>
             <tbody>
-              <tr><td>14</td><td>15:42</td><td><strong>SpVgg Erdweg U11 (I)</strong> – SG Niederroth/Arnbach U11</td></tr>
-              <tr><td>16</td><td>16:00</td><td>SV Odelzhausen U11 – <strong>SpVgg Erdweg U11 (II)</strong></td></tr>
-              <tr><td>18</td><td>16:18</td><td>SV Odelzhausen U11 – <strong>SpVgg Erdweg U11 (I)</strong></td></tr>
-              <tr><td>20</td><td>16:36</td><td><strong>SpVgg Erdweg U11 (II)</strong> – SG Niederroth/Arnbach U11</td></tr>
-              <tr><td>22</td><td>16:54</td><td><strong>SpVgg Erdweg U11 (II)</strong> – <strong>SpVgg Erdweg U11 (I)</strong></td></tr>
-              <tr><td>24</td><td>17:12</td><td>SG Niederroth/Arnbach U11 – SV Odelzhausen U11</td></tr>
+              <tr data-mytman-match="14" data-mytman-home="SpVgg Erdweg U11 (I)" data-mytman-away="SG Niederroth/Arnbach U11"><td>14</td><td>15:42</td><td><strong>SpVgg Erdweg U11 (I)</strong> – SG Niederroth/Arnbach U11</td><td class="nikolaus-result-cell" data-mytman-result="14">–</td></tr>
+              <tr data-mytman-match="16" data-mytman-home="SV Odelzhausen U11" data-mytman-away="SpVgg Erdweg U11 (II)"><td>16</td><td>16:00</td><td>SV Odelzhausen U11 – <strong>SpVgg Erdweg U11 (II)</strong></td><td class="nikolaus-result-cell" data-mytman-result="16">–</td></tr>
+              <tr data-mytman-match="18" data-mytman-home="SV Odelzhausen U11" data-mytman-away="SpVgg Erdweg U11 (I)"><td>18</td><td>16:18</td><td>SV Odelzhausen U11 – <strong>SpVgg Erdweg U11 (I)</strong></td><td class="nikolaus-result-cell" data-mytman-result="18">–</td></tr>
+              <tr data-mytman-match="20" data-mytman-home="SpVgg Erdweg U11 (II)" data-mytman-away="SG Niederroth/Arnbach U11"><td>20</td><td>16:36</td><td><strong>SpVgg Erdweg U11 (II)</strong> – SG Niederroth/Arnbach U11</td><td class="nikolaus-result-cell" data-mytman-result="20">–</td></tr>
+              <tr data-mytman-match="22" data-mytman-home="SpVgg Erdweg U11 (II)" data-mytman-away="SpVgg Erdweg U11 (I)"><td>22</td><td>16:54</td><td><strong>SpVgg Erdweg U11 (II)</strong> – <strong>SpVgg Erdweg U11 (I)</strong></td><td class="nikolaus-result-cell" data-mytman-result="22">–</td></tr>
+              <tr data-mytman-match="24" data-mytman-home="SG Niederroth/Arnbach U11" data-mytman-away="SV Odelzhausen U11"><td>24</td><td>17:12</td><td>SG Niederroth/Arnbach U11 – SV Odelzhausen U11</td><td class="nikolaus-result-cell" data-mytman-result="24">–</td></tr>
             </tbody>
           </table>
         </div>
       </section>
+
     </div>
   </div>
 
@@ -2600,6 +2620,183 @@ function renderNikolausPlayerPositions(){
       : (hasLoadedExcel ? "Keine Position hinterlegt" : "Wird aus Excel geladen …");
   });
 }
+
+// myTMAN-Ergebnisabfrage für die öffentliche Zuschaueransicht.
+// Die öffentliche Seite wird direkt und ohne Zugangsdaten abgerufen. Ergebnisse werden nur
+// übernommen, wenn Spielnummer, beide Mannschaftsnamen und ein explizit als Ergebnis
+// gekennzeichneter Score im selben Datensatz eindeutig gefunden werden. Bei CORS-/Formatfehlern
+// bleiben alle Ergebnisfelder leer; es werden niemals Spielstände aus Uhrzeiten oder Freitext geraten.
+const NIKOLAUS_MYTMan_URL = "https://mytman.io/turnierplan/?turnier_id=12894";
+let nikolausLiveInterval = null;
+let nikolausLiveRequest = null;
+let nikolausLiveLastRequestAt = 0;
+
+function normalizeMytmanText(value){
+  return String(value ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+
+function clearNikolausResults(){
+  document.querySelectorAll("#nikolausTournamentMode [data-mytman-result]").forEach(cell => {
+    cell.textContent = "–";
+    cell.classList.remove("has-result");
+    cell.removeAttribute("title");
+  });
+}
+
+function parseMytmanScoreFromRow(row){
+  const scoreNodes = row.querySelectorAll(
+    '[class*="score" i], [class*="result" i], [class*="ergebnis" i], [class*="spielstand" i], [data-score], [data-result], [aria-label*="Ergebnis" i], [aria-label*="score" i]'
+  );
+  const found = new Set();
+  for(const node of scoreNodes){
+    const marker = [node.className, node.getAttribute("aria-label"), node.getAttribute("data-testid"), node.getAttribute("data-role")]
+      .map(value => String(value || "").toLowerCase()).join(" ");
+    // Timer-/Uhrzeit-Elemente dürfen niemals als Spielstand ausgewertet werden.
+    if(/time|timer|clock|zeit|uhr/.test(marker)) continue;
+    const text = String(node.textContent || "").replace(/\s+/g, " ").trim();
+    let match = text.match(/^(\d{1,2})\s*[:–-]\s*(\d{1,2})$/);
+    if(!match){
+      const numbers = [...node.querySelectorAll("span,strong,b")]
+        .map(child => child.textContent.trim())
+        .filter(value => /^\d{1,2}$/.test(value));
+      if(numbers.length === 2) match = [null, numbers[0], numbers[1]];
+    }
+    if(match){
+      const a = Number(match[1]), b = Number(match[2]);
+      if(Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 && a <= 99 && b <= 99){
+        found.add(`${a}:${b}`);
+      }
+    }
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
+
+function hasExplicitMytmanGameStatus(row){
+  const statusNodes = row.querySelectorAll('[class*="status" i], [data-status], [aria-label]');
+  const statusText = [...statusNodes].map(node => [node.textContent, node.getAttribute("data-status"), node.getAttribute("aria-label")].join(" ")).join(" ");
+  return /\b(live|laeuft|läuft|beendet|abgeschlossen|final|fertig|spielende|aktiv)\b/i.test(statusText);
+}
+
+function readMytmanResults(html){
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  const fixtures = [...document.querySelectorAll("#nikolausTournamentMode tr[data-mytman-match]")];
+  const results = new Map();
+  let matchedRows = 0;
+
+  const externalRows = [...parsed.querySelectorAll("tr")];
+  for(const fixture of fixtures){
+    const matchNumber = fixture.dataset.mytmanMatch;
+    const home = normalizeMytmanText(fixture.dataset.mytmanHome);
+    const away = normalizeMytmanText(fixture.dataset.mytmanAway);
+    const matches = externalRows.filter(row => {
+      const cells = [...row.querySelectorAll(":scope > td, :scope > th")];
+      if(!cells.length || cells[0].textContent.trim() !== matchNumber) return false;
+      const rowText = normalizeMytmanText(row.textContent);
+      return rowText.includes(home) && rowText.includes(away);
+    });
+    if(matches.length !== 1) continue;
+    matchedRows++;
+    const score = parseMytmanScoreFromRow(matches[0]);
+    // Ein unbearbeiteter Standard-Spielstand 0:0 ist kein bestätigtes Ergebnis.
+    // Er wird nur angezeigt, wenn myTMAN das Spiel ausdrücklich als aktiv/beendet markiert.
+    if(score && (score !== "0:0" || hasExplicitMytmanGameStatus(matches[0]))) results.set(matchNumber, score);
+  }
+  return {results, matchedRows, htmlLength: html.length};
+}
+
+function setNikolausLiveStatus(message, meta = ""){
+  const status = document.getElementById("nikolausLiveStatus");
+  const metaEl = document.getElementById("nikolausLiveMeta");
+  if(status) status.textContent = message;
+  if(metaEl) metaEl.textContent = meta;
+}
+
+async function refreshNikolausLiveResults(){
+  if(nikolausLiveRequest){
+    await nikolausLiveRequest;
+    return;
+  }
+  const button = document.getElementById("refreshNikolausResultsBtn");
+  if(button) button.disabled = true;
+  clearNikolausResults();
+  setNikolausLiveStatus("myTMAN-Ergebnisse werden abgefragt …", "Es werden nur eindeutig erkannte Spielstände angezeigt.");
+
+  nikolausLiveRequest = (async () => {
+    try{
+      const response = await fetch(NIKOLAUS_MYTMan_URL + "&u11_refresh=" + Date.now(), {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "follow"
+      });
+      if(!response.ok) throw new Error("HTTP " + response.status);
+      const contentType = response.headers.get("content-type") || "";
+      if(!contentType.toLowerCase().includes("text/html")) {
+        throw new Error("Keine HTML-Zuschaueransicht erhalten");
+      }
+      const html = await response.text();
+      const parsed = readMytmanResults(html);
+      let applied = 0;
+      parsed.results.forEach((score, matchNumber) => {
+        const cell = document.querySelector(`#nikolausTournamentMode [data-mytman-result="${matchNumber}"]`);
+        if(!cell) return;
+        cell.textContent = score.replace(":", " : ");
+        cell.classList.add("has-result");
+        cell.title = "Spielstand aus der öffentlichen myTMAN-Zuschaueransicht";
+        applied++;
+      });
+      const checkedAt = new Date().toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"});
+      if(applied){
+        setNikolausLiveStatus(`${applied} Ergebnis${applied === 1 ? "" : "se"} von myTMAN übernommen.`, `Letzter Abruf: ${checkedAt} Uhr · Nächste automatische Prüfung in 60 Sekunden.`);
+      } else if(parsed.matchedRows){
+        setNikolausLiveStatus("myTMAN ist erreichbar, aber die Ergebnisse konnten nicht eindeutig erkannt werden.", `Letzter Abruf: ${checkedAt} Uhr · Es werden keine Werte geraten.`);
+      } else {
+        setNikolausLiveStatus("myTMAN-Seite erreichbar, aber Spielplan und Ergebnisse sind nicht direkt auslesbar.", `Letzter Abruf: ${checkedAt} Uhr · Möglicherweise verhindert CORS den Abruf oder myTMAN lädt die Daten dynamisch. Es werden keine Werte angezeigt.`);
+      }
+      nikolausLiveLastRequestAt = Date.now();
+    }catch(error){
+      console.warn("myTMAN-Ergebnisabfrage nicht möglich:", error);
+      clearNikolausResults();
+      setNikolausLiveStatus("Live-Ergebnisse konnten nicht abgerufen werden.", "Es werden bewusst keine Spielstände angezeigt. Bitte den Turnierplan bei myTMAN öffnen.");
+      nikolausLiveLastRequestAt = Date.now();
+    }
+  })();
+  try{
+    await nikolausLiveRequest;
+  }finally{
+    nikolausLiveRequest = null;
+    if(button) button.disabled = false;
+  }
+}
+
+function startNikolausLiveRefresh(){
+  if(nikolausLiveInterval) return;
+  refreshNikolausLiveResults();
+  nikolausLiveInterval = window.setInterval(() => {
+    if(document.visibilityState === "visible" && document.getElementById("nikolausTournamentMode")?.style.display !== "none"){
+      refreshNikolausLiveResults();
+    }
+  }, 60000);
+}
+
+function stopNikolausLiveRefresh(){
+  if(nikolausLiveInterval){
+    clearInterval(nikolausLiveInterval);
+    nikolausLiveInterval = null;
+  }
+}
+
+document.getElementById("refreshNikolausResultsBtn")?.addEventListener("click", refreshNikolausLiveResults);
+
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && document.getElementById("nikolausTournamentMode")?.style.display !== "none"){
+    if(Date.now() - nikolausLiveLastRequestAt > 15000) refreshNikolausLiveResults();
+  }
+});
 
 function applyNikolausPositionPrioritiesFromWorkbook(book){
   const normalizeHeader = value => String(value ?? "")
@@ -4279,6 +4476,9 @@ function renderMode(mode, options = {}){
     if(mode === "nikolausTournament"){
       renderNikolausPlayerPositions();
       refreshNikolausPositionPriorities();
+      startNikolausLiveRefresh();
+    } else {
+      stopNikolausLiveRefresh();
     }
     playerRosterMode.style.display = mode === "playerRoster" ? "block" : "none";
     injuriesMode.style.display = mode === "injuries" ? "block" : "none";
@@ -4303,6 +4503,7 @@ function renderMode(mode, options = {}){
   }
 
   function renderStartMenu(){
+    stopNikolausLiveRefresh();
     startMenu.style.display = "block";
     trainingHubMode.style.display = "none";
     trainingWarmupMode.style.display = "none";
@@ -6232,7 +6433,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
   /* ===================== Liga ===================== */
   const BFV_ICAL_URL = "https://service.bfv.de/rest/icsexport/Spielplan?staffel=031I9A7C5O000007VS5489BUVVKNMR0J-G&id=00ES8GNH1O00000PVV0AG08LVUPGND5I";
   const BFV_TEAM_URL = "https://www.bfv.de/mannschaften/spvgg-erdweg-u11/011MIEAC5O000000VTVG0001VTR8C1K7";
-  // Aktueller Tabellenstand nach dem vom Trainer bereitgestellten BFV-Screenshot vom 14.11.2026.
+  // Tabellenstand nach dem vom Trainer bereitgestellten BFV-Spieltag vom 22.11.2026.
   // Spalten: Platz, Mannschaft, Spiele, Siege, Unentschieden, Niederlagen, Tore, Differenz, Punkte
   const CURRENT_BFV_TABLE = [
     // Platz, Mannschaft, Spiele, Siege, Unentschieden, Niederlagen, Tore, Tordifferenz, Punkte
@@ -6249,17 +6450,18 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
   ];
 
   function renderLigaTable(){
-    const body = document.getElementById("ligaTableBody");
-    const note = document.querySelector(".liga-table-note");
-    if(!body) return;
-
-    body.innerHTML = CURRENT_BFV_TABLE.map(r=>`
+    const tableHTML = CURRENT_BFV_TABLE.map(r=>`
       <tr class="${r[1]==='SpVgg Erdweg U11' ? 'me' : ''}">
         <td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}-${r[4]}-${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td>
       </tr>
     `).join("");
-
-    if(note) note.textContent = "Tabellenstand nach BFV-Screenshot vom 08.11.2026.";
+    ["ligaTableBody", "nikolausLigaTableBody"].forEach(id=>{
+      const body=document.getElementById(id);
+      if(body) body.innerHTML=tableHTML;
+    });
+    document.querySelectorAll(".liga-table-note").forEach(note=>{
+      note.textContent = "Tabellenstand nach dem BFV-Spieltag vom 22.11.2026.";
+    });
   }
 
   function unfoldICal(text){
@@ -6421,7 +6623,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.253";
+  const APP_VERSION = "1.257";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -6581,6 +6783,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.253</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.257</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

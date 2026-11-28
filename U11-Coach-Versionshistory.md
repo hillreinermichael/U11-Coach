@@ -1,3 +1,32 @@
+## V1.257
+- Die nicht zuverlässig abrufbare Turniertabelle wurde vollständig von der Seite **„Nikolausturnier 2026“** entfernt.
+- Die Live-Ergebnisabfrage für die 12 U11-Spiele bleibt erhalten und fragt weiterhin alle 60 Sekunden ab.
+- Button- und Statusmeldungen beziehen sich jetzt ausschließlich auf Spielstände; es werden keine Turniertabellen mehr abgefragt oder angezeigt.
+- Der Link zum Öffnen des vollständigen Turnierplans auf myTMAN bleibt bestehen.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.257** aktualisiert.
+
+## V1.256
+- Die falsche BFV-Ligatabelle wurde aus der Seite **„Nikolausturnier 2026“** entfernt. Die separate Liga-Seite bleibt unverändert.
+- Unterhalb des Turnierspielplans wird jetzt die **Turniertabelle des Nikolausturniers** von der öffentlichen myTMAN-Seite (Turnier-ID 12894) abgefragt.
+- Die Tabelle wird nur angezeigt, wenn beim Abruf eine passende Mannschafts- und Punkte-Tabelle erkannt wird und alle vier Turniermannschaften eindeutig darin enthalten sind. Sonst bleibt sie leer und es erscheint ein Hinweis; es werden keine BFV-Ligadaten als Ersatz verwendet.
+- Die gemeinsame Aktualisierung fragt weiterhin alle 60 Sekunden Spielstände ab und versucht nun zusätzlich, die Turniertabelle zu übernehmen. Manueller Aktualisierungsbutton entsprechend benannt.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.256** aktualisiert.
+
+## V1.255
+- Auf der Seite **„Nikolausturnier 2026“** unterhalb des Spielplans eine vollständige U11-Ligatabelle ergänzt.
+- Die Tabelle verwendet dieselbe zentrale Datenquelle wie die bestehende Liga-Seite; dadurch sind beide Anzeigen identisch und werden gemeinsam aktualisiert.
+- SpVgg Erdweg U11 wird in der Tabelle hervorgehoben.
+- Tabellenstand als 22.11.2026 gekennzeichnet; zusätzlich ist ein Link zur offiziellen BFV-Mannschaftsseite vorhanden.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.255** aktualisiert.
+
+## V1.254
+- Auf der Seite **„Nikolausturnier 2026“** eine Ergebnisabfrage für den öffentlichen myTMAN-Turnierplan (Turnier-ID 12894) ergänzt.
+- Die PWA versucht beim Öffnen der Seite und anschließend alle 60 Sekunden, die öffentliche myTMAN-Seite direkt abzurufen; eine manuelle Aktualisierung ist ebenfalls möglich.
+- Ergebnisse werden ausschließlich übernommen, wenn Spielnummer, beide Mannschaften und ein ausdrücklich als Ergebnis gekennzeichnetes Score-Feld eindeutig erkannt werden.
+- Bei fehlendem Zugriff, CORS-Blockade oder unbekanntem Seitenformat bleiben die Ergebnisfelder leer und die PWA zeigt einen entsprechenden Hinweis. Es werden keine Spielstände geschätzt oder aus Uhrzeiten abgeleitet.
+- Die Einbettung aus der verworfenen V1.254-Variante wurde nicht übernommen; Grundlage ist V1.253.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.254** aktualisiert.
+
 ## V1.253
 - Die Positionsanzeige auf der Seite **„Nikolausturnier 2026“** wird jetzt dynamisch aus dem Excel-Blatt **„Positionspriorität“** erzeugt. Angezeigt wird die höchste hinterlegte Feldspieler-Priorität; Torwart-Prioritäten werden bei Feldspielern übersprungen.
 - Beim Öffnen der Nikolausturnier-Seite werden die Positionsprioritäten erneut direkt aus der aktuellen Excel-Datei geladen. Änderungen an Excel werden damit beim nächsten Öffnen der Seite übernommen, ohne dass die PWA neu veröffentlicht werden muss.
