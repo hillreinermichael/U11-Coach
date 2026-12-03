@@ -1,3 +1,55 @@
+## V1.267
+- Die separate Kachel **„Ergebnis / Variante“** auf der Seite „Aufstellung“ wird nicht mehr angezeigt. Die zugehörigen DOM-Elemente bleiben intern erhalten, damit bestehende Berechnungsfunktionen nicht beeinträchtigt werden.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.267** aktualisiert.
+
+## V1.266
+- Die nicht mehr benötigte Kachel **„Aufwärmen“** wurde aus den Bereichen Training und Spieltag entfernt. Die zugehörige separate Aufwärmseite wurde vollständig entfernt.
+- Die Navigation **„Spieltags-Checkliste“** wurde repariert: Der Modus `checklist` ist jetzt in der Browser-Navigation registriert und lässt sich wieder öffnen.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.266** aktualisiert.
+
+## V1.265
+- Den erklärenden Text auf der Seite „Autom. Wechselplanung“ entfernt. Die Berechnungslogik und alle Funktionen der automatischen Wechselplanung bleiben unverändert.
+
+## V1.264
+- Hallenturnier-Rechner: Spieler „Maximilian Rohbeck“ wird in der Berechnung und Ergebnisliste einheitlich als **„Maximilian R.“** angezeigt.
+- Der bisherige Excel-Importname „Maximilia R.“ bleibt aus Kompatibilitätsgründen als Alias gültig; zusätzlich wird „Maximilian R.“ erkannt.
+- Den erklärenden Absatz unter „Spielerkader für die drei Hallenturniere zusammenstellen“ entfernt.
+
+## V1.263
+- Den Rechner „Spielerkader für die drei Hallenturniere zusammenstellen“ von der Startseite auf die Seite „Hallenturniere“ verschoben.
+- Den Rechner unterhalb der vier Turnier-Kacheln durch einen Trennstrich abgesetzt.
+- Die Verteilung berücksichtigt weiterhin ausschließlich Egenburg, Sulzemoos und Amperland; Bastian, Rohbeck und Stegmair sind bei allen drei Turnieren gesetzt.
+- Nach Klick auf „Spieler würfeln“ werden alle aktiven Spieler aus Excel auf die drei Turniere verteilt. Jeder aktive Spieler wird mindestens einmal berücksichtigt; die Spielerwerte bestimmen die Priorisierung für zusätzliche Einsätze.
+
+## V1.261
+- Die separate Startseiten-Kachel **„Nikolausturnier 2026“** wurde entfernt. Das Turnier wird jetzt als eigener Eintrag zusammen mit Egenburg, Sulzemoos und Amperland innerhalb der Übersicht **„Hallenturniere“** angezeigt.
+- Der Eintrag **„Nikolausturnier 2026“** öffnet weiterhin die bestehende Turnierseite mit Mannschaften, Spielplan und Live-Ergebnisanzeige.
+- Die Zurück-Schaltfläche der Nikolausturnier-Seite führt jetzt zur übergeordneten Hallenturnier-Übersicht.
+- Kader-Rechner bleibt ausgeblendet; gespeicherte Regeln und Berechnungslogik bleiben erhalten.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.261** aktualisiert.
+
+## V1.260
+- Die Startseiten-Kachel **„Hallenturniere“** hat jetzt dieselbe Breite wie alle übrigen Startseiten-Kacheln; die bisherige Vollbreite wurde entfernt.
+- Die Kacheln sind so angeordnet, dass **„Nikolausturnier 2026“** unter **„Hallenturniere“** erscheint. Auf schmalen Bildschirmen stehen die beiden Kacheln ebenfalls direkt untereinander.
+- Die Kachel **„Timer & Stoppuhr“** bleibt erhalten und nutzt auf breiten Bildschirmen die freie rechte Rasterspalte neben „Hallenturniere“.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.260** aktualisiert.
+
+## V1.259
+- Der Kader-Rechner „Spielerkader für die Hallenturniere zusammenstellen“ wurde vorübergehend von der Startseite ausgeblendet. Die Berechnungslogik und die festgehaltenen Regeln bleiben im Projekt erhalten und können später wieder aktiviert werden.
+- Auf der Startseite sind jetzt zwei separate Kacheln sichtbar: **„Hallenturniere“** und **„Nikolausturnier 2026“**.
+- Die Kachel „Nikolausturnier 2026“ öffnet die bestehende Turnierseite direkt; die Mannschaftsübersicht, der Spielplan und die Live-Ergebnisanzeige bleiben unverändert.
+- Die Hallenturniere-Übersicht enthält weiterhin Egenburg, Sulzemoos und Amperland.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.259** aktualisiert.
+
+## V1.258
+- Die Startseiten-Kachel **„Nikolausturnier 2026“** wurde in die neue übergeordnete Kachel **„Hallenturniere“** verschoben. Die bestehende Nikolausturnier-Seite mit Mannschaften, Spielplan, Ergebnisabfrage und myTMAN-Link bleibt inhaltlich erhalten.
+- Im Bereich „Hallenturniere“ sind außerdem **Hallenturnier Egenburg**, **Hallenturnier Sulzemoos** und **Hallenturnier Amperland** aufgeführt.
+- Unterhalb der Hallenturniere-Kachel auf der Startseite wurde ein Kader-Rechner ergänzt. Er berücksichtigt die aktiven Spieler aus der aktuellen Excel-Datei und die dort hinterlegten Spielerwerte.
+- Bastian, Maximilian Rohbeck und Lucas Stegmair sind in allen drei Kadern fest gesetzt. Die übrigen Spieler werden nach Spielerqualität möglichst ausgeglichen verteilt; jeder aktive Kaderspieler wird mindestens einem Turnier zugeordnet.
+- Die Kadergröße kann zwischen 8 und 9 Spielern pro Turnier gewählt werden. Wenn die vollständige Berücksichtigung aller Spieler mit 8 nicht möglich ist, erhöht der Rechner automatisch auf 9. Ergebnisse werden lokal gespeichert und bei geänderten Kader- oder Spielerwerten verworfen.
+- Die bisherige Nikolausturnier-Seite ist jetzt über die Hallenturniere-Übersicht erreichbar; die Zurück-Navigation führt zur Hallenturniere-Seite.
+- Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.258** aktualisiert.
+
 ## V1.257
 - Die nicht zuverlässig abrufbare Turniertabelle wurde vollständig von der Seite **„Nikolausturnier 2026“** entfernt.
 - Die Live-Ergebnisabfrage für die 12 U11-Spiele bleibt erhalten und fragt weiterhin alle 60 Sekunden ab.
@@ -1365,3 +1417,7 @@ zusätzlich in der App
 ## V1.246
 - Unterhalb der beiden Mannschaftslisten auf der Seite „Nikolausturnier 2026“ einen Link zum myTMAN-Turnierplan ergänzt.
 - Der Link öffnet den Turnierplan in einem neuen Browser-Tab.
+
+## V1.262
+- Reihenfolge der Turniere in der Hallenturnier-Übersicht angepasst: „Nikolausturnier 2026“ steht jetzt an erster Stelle.
+- Die Reihenfolge der übrigen Turniere bleibt Egenburg, Sulzemoos und Amperland.
