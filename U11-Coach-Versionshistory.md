@@ -1,3 +1,7 @@
+## V1.268
+- Fehler der automatischen Versionsprüfung behoben: Die interne `APP_VERSION` war noch auf **1.263** gesetzt, obwohl `version.json`, Service Worker und sichtbare Versionsanzeige bereits neuere Versionen auswiesen. Dadurch wurde fälschlich wiederholt ein Update angeboten.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.268** synchronisiert.
+
 ## V1.267
 - Die separate Kachel **„Ergebnis / Variante“** auf der Seite „Aufstellung“ wird nicht mehr angezeigt. Die zugehörigen DOM-Elemente bleiben intern erhalten, damit bestehende Berechnungsfunktionen nicht beeinträchtigt werden.
 - Versionsanzeige, Versionsdatei und Service-Worker-Cache auf **V1.267** aktualisiert.
