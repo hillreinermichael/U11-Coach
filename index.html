@@ -4673,7 +4673,9 @@ function renderMode(mode, options = {}){
     {id:"amperland", name:"Hallenturnier Amperland"}
   ];
   const HALL_DRAW_FIXED_PLAYERS = ["Bastian", "Maximilian Rohbeck", "Lucas Stegmair"];
-  const HALL_DRAW_STORAGE_KEY = "u11coach_hall_tournament_draw_v1";
+  const HALL_DRAW_ONLY_ONCE_PLAYERS = ["Ali", "Maxim", "Noah", "Kristof"];
+  const HALL_DRAW_PRIORITY_THREE_PLAYERS = ["Frederik", "Lukas Bühling", "Ludwig", "Emin"];
+  const HALL_DRAW_STORAGE_KEY = "u11coach_hall_tournament_draw_v2";
   let currentHallTournamentDraw = null;
 
   function hallDrawEscape(value){
@@ -4785,6 +4787,11 @@ function renderMode(mode, options = {}){
     }
 
     const extraPlayers = allPlayers.filter(player => !HALL_DRAW_FIXED_PLAYERS.includes(player));
+    const onlyOncePlayers = HALL_DRAW_ONLY_ONCE_PLAYERS.filter(player => extraPlayers.includes(player));
+    const priorityThreePlayers = HALL_DRAW_PRIORITY_THREE_PLAYERS.filter(player => extraPlayers.includes(player));
+    const onlyOnceSet = new Set(onlyOncePlayers);
+    const priorityThreeSet = new Set(priorityThreePlayers);
+
     const minimumSize = 3 + Math.ceil(extraPlayers.length / HALL_TOURNAMENTS.length);
     if(minimumSize > 9){
       status.textContent = `${allPlayers.length} aktive Spieler können mit maximal 9 Spielern je Turnier nicht alle mindestens einmal berücksichtigt werden. Dafür stehen nur 18 Plätze für Spieler außerhalb der drei fest gesetzten Spieler zur Verfügung.`;
@@ -4810,8 +4817,6 @@ function renderMode(mode, options = {}){
     const maxQuality = Math.max(...qualityValues);
     const qualityRange = Math.max(0.001, maxQuality - minQuality);
 
-    // Jede Auslosung verwendet neue Zufallswerte. Die Spielerqualität bleibt
-    // ein Gewicht, bestimmt die Einteilung aber nicht mehr nahezu allein.
     function hallDrawRandom(){
       if(window.crypto && typeof window.crypto.getRandomValues === "function"){
         const value = new Uint32Array(1);
@@ -4825,6 +4830,7 @@ function renderMode(mode, options = {}){
       return 0.8 + normalized * 1.7;
     }
     function hallDrawWeightedPick(entries, getWeight){
+      if(!entries.length) return null;
       const weights = entries.map(entry => Math.max(0.001, getWeight(entry)));
       const total = weights.reduce((sum, weight) => sum + weight, 0);
       let ticket = hallDrawRandom() * total;
@@ -4834,13 +4840,12 @@ function renderMode(mode, options = {}){
       }
       return entries[entries.length - 1];
     }
-
-    // Gewichtete Zufallsreihenfolge: stärkere Spieler kommen tendenziell
-    // früher in die Verteilung, die Reihenfolge wird aber bei jedem Klick neu gezogen.
-    const randomizedExtras = extraPlayers
-      .map(player => ({player, key:-Math.log(Math.max(hallDrawRandom(), Number.EPSILON)) / hallDrawQualityWeight(player)}))
-      .sort((a,b) => a.key - b.key)
-      .map(entry => entry.player);
+    function hallDrawWeightedOrder(players){
+      return players
+        .map(player => ({player, key:-Math.log(Math.max(hallDrawRandom(), Number.EPSILON)) / hallDrawQualityWeight(player)}))
+        .sort((a,b) => a.key - b.key)
+        .map(entry => entry.player);
+    }
 
     const teams = HALL_TOURNAMENTS.map(tournament => ({
       id:tournament.id,
@@ -4856,54 +4861,70 @@ function renderMode(mode, options = {}){
     function chooseBalancedTeam(candidates){
       if(candidates.length === 1) return candidates[0];
       const maxAverage = Math.max(...candidates.map(averageTeamQuality));
-      // Teams mit geringerer Durchschnittsstärke werden bevorzugt, aber nicht
-      // deterministisch ausgewählt. So bleiben die Mannschaften ausgewogen,
-      // während die Zusammensetzung bei jedem Würfeln wirklich neu entsteht.
       const temperature = Math.max(1.0, qualityRange * 0.48);
       return hallDrawWeightedPick(candidates, team => {
         const balanceWeight = Math.exp((maxAverage - averageTeamQuality(team)) / temperature);
         return balanceWeight * (0.75 + hallDrawRandom() * 0.5);
       });
     }
-
-    // Zunächst erhält jeder Nicht-Festspieler genau einen Turniereinsatz.
-    // Kadergrößen bleiben dabei möglichst gleich verteilt.
-    for(const player of randomizedExtras){
-      const openTeams = teams.filter(team => team.players.length < playerCount);
-      if(!openTeams.length) break;
-      const minExtraCount = Math.min(...openTeams.map(team => team.players.length - HALL_DRAW_FIXED_PLAYERS.length));
-      const leastFilled = openTeams.filter(team => team.players.length - HALL_DRAW_FIXED_PLAYERS.length === minExtraCount);
+    function addPlayerToBalancedTeam(player){
+      const availableTeams = teams.filter(team => team.players.length < playerCount && !team.players.includes(player));
+      if(!availableTeams.length) return false;
+      const minSize = Math.min(...availableTeams.map(team => team.players.length));
+      const leastFilled = availableTeams.filter(team => team.players.length === minSize);
       const team = chooseBalancedTeam(leastFilled);
       team.players.push(player);
       team.score += quality[player];
       appearanceCount[player]++;
+      return true;
+    }
+    function hasOpenSlots(){
+      return teams.some(team => team.players.length < playerCount);
     }
 
-    // Verbleibende Plätze gehen bevorzugt an stärkere Spieler mit bisher
-    // wenigen Einsätzen. Die Auswahl wird bei jedem Klick neu ausgelost.
-    while(teams.some(team => team.players.length < playerCount)){
-      const openTeams = teams.filter(team => team.players.length < playerCount);
-      const minTeamSize = Math.min(...openTeams.map(team => team.players.length));
-      const balancedOpenTeams = openTeams.filter(team => team.players.length === minTeamSize);
+    // Zuerst wird jeder Nicht-Festspieler genau einem Turnier zugeordnet.
+    // Die gewichtete Reihenfolge sorgt auch hier für eine neue Auslosung je Klick.
+    for(const player of hallDrawWeightedOrder(extraPlayers)){
+      if(!addPlayerToBalancedTeam(player)) break;
+    }
+
+    // Die vier gewünschten Mehrfachspieler erhalten bevorzugt einen zweiten
+    // und danach einen dritten Turniereinsatz. Die stärkeren Spieler haben bei
+    // knappen Restplätzen eine höhere, aber keine garantierte Auswahlchance.
+    function allocatePriorityAppearance(targetAppearance){
+      const candidates = priorityThreePlayers.filter(player => appearanceCount[player] < targetAppearance);
+      for(const player of hallDrawWeightedOrder(candidates)){
+        if(!hasOpenSlots()) break;
+        addPlayerToBalancedTeam(player);
+      }
+    }
+    allocatePriorityAppearance(2);
+    allocatePriorityAppearance(3);
+
+    // Verbleibende Plätze werden nach bisheriger Einsatzanzahl und Spielerwert
+    // auf die übrigen Spieler verteilt. Die Vier mit „nur einmal“ bleiben ausgeschlossen.
+    while(hasOpenSlots()){
       const eligible = extraPlayers
+        .filter(player => !onlyOnceSet.has(player) && appearanceCount[player] < HALL_TOURNAMENTS.length)
         .map(player => ({
           player,
           count:appearanceCount[player],
-          possibleTeams:balancedOpenTeams.filter(team => !team.players.includes(player))
+          possibleTeams:teams.filter(team => team.players.length < playerCount && !team.players.includes(player))
         }))
         .filter(entry => entry.possibleTeams.length > 0);
       if(!eligible.length){
-        status.textContent = "Die Spieler lassen sich mit der gewählten Kadergröße nicht vollständig verteilen. Bitte 9 Spieler je Turnier auswählen.";
+        status.textContent = "Die Spieler lassen sich mit der gewählten Kadergröße unter den festgelegten Einsatzregeln nicht vollständig verteilen. Bitte 9 Spieler je Turnier auswählen.";
         results.innerHTML = "";
         return;
       }
       const minAppearances = Math.min(...eligible.map(entry => entry.count));
       const leastUsed = eligible.filter(entry => entry.count === minAppearances);
-      const selected = hallDrawWeightedPick(leastUsed, entry => hallDrawQualityWeight(entry.player));
-      const team = chooseBalancedTeam(selected.possibleTeams);
-      team.players.push(selected.player);
-      team.score += quality[selected.player];
-      appearanceCount[selected.player]++;
+      const selected = hallDrawWeightedPick(leastUsed, entry => hallDrawQualityWeight(entry.player) * (priorityThreeSet.has(entry.player) ? 1.25 : 1));
+      if(!addPlayerToBalancedTeam(selected.player)){
+        status.textContent = "Die Spieler lassen sich mit der gewählten Kadergröße nicht vollständig verteilen. Bitte 9 Spieler je Turnier auswählen.";
+        results.innerHTML = "";
+        return;
+      }
     }
 
     const counts = Object.fromEntries(allPlayers.map(player => [player, 0]));
@@ -4912,6 +4933,8 @@ function renderMode(mode, options = {}){
       generatedAt:new Date().toISOString(),
       playerCount,
       fixedPlayers:HALL_DRAW_FIXED_PLAYERS.slice(),
+      singleAppearancePlayers:onlyOncePlayers.slice(),
+      preferredThreeAppearancePlayers:priorityThreePlayers.slice(),
       allPlayers:allPlayers.slice(),
       teams:teams.map(team => ({id:team.id, name:team.name, players:team.players.slice()})),
       counts,
@@ -6857,7 +6880,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.269";
+  const APP_VERSION = "1.270";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7017,6 +7040,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.269</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.270</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

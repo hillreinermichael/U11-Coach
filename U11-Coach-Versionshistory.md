@@ -1,3 +1,10 @@
+## V1.270
+- Hallenturnier-Rechner: Ali, Maxim, Noah und Kristof werden jeweils genau einem Turnier zugeordnet und können nicht mehrfach ausgewählt werden.
+- Frederik, Lukas Bühling, Ludwig und Emin werden bevorzugt mehrfach eingeplant: zuerst wird ein zweiter, anschließend – soweit freie Plätze vorhanden sind – ein dritter Turniereinsatz vergeben. Bei knappen Plätzen werden stärkere Spieler anhand der Excel-Spielerwerte bevorzugt.
+- Bastian, Maximilian Rohbeck und Lucas Stegmair bleiben bei allen drei Turnieren gesetzt. Alle übrigen aktiven Spieler werden weiterhin mindestens einmal berücksichtigt; 8 bzw. bei Bedarf 9 Spieler pro Turnier und möglichst ausgeglichene Kader bleiben erhalten.
+- Der lokale Speicher-Schlüssel der Auslosung wurde geändert, damit keine Verteilung nach den alten Regeln wiederhergestellt wird.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.270** synchronisiert.
+
 ## V1.269
 - Hallenturnier-Rechner: „Neu würfeln“ erstellt jetzt bei jedem Klick eine vollständig neue, gewichtete Zufallsverteilung statt überwiegend dieselbe feste Spielerverteilung mit gelegentlich wechselnder Turnierzuordnung.
 - Die bestehenden Regeln bleiben erhalten: Bastian, Maximilian Rohbeck und Lucas Stegmair sind bei allen drei Turnieren gesetzt; alle aktiven Spieler werden mindestens einmal berücksichtigt; 8 bzw. bei Bedarf 9 Spieler pro Turnier; stärkere Spieler werden bei zusätzlichen Einsätzen bevorzugt.
