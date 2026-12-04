@@ -1,3 +1,8 @@
+## V1.272
+- Fehler in „Planung Rückrunde“ behoben: Nach dem Laden der Excel-Spielerdaten wird die Schaltfläche „Spieler würfeln“ jetzt freigegeben und der Status aktualisiert.
+- Bei fehlgeschlagenem Excel-Abruf wird statt einer endlosen Ladeanzeige eine verständliche Fehlermeldung angezeigt.
+- Excel-Abruf mit 15-Sekunden-Zeitlimit, damit die Ladeanzeige nicht dauerhaft hängen bleibt.
+
 ## V1.271
 - Neue Startseiten-Kachel „Planung Rückrunde“ mit 9 Spieltagen.
 - Einladungsplanung: Bastian, Lucas Stegmair und Maximilian Rohbeck sind immer dabei; Ali, Tamino und Maxim sind ausgeschlossen.

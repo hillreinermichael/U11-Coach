@@ -2200,7 +2200,18 @@ function playerIsInSquad(name){
 async function loadPlayersFromExcel(){
   try{
     if(typeof XLSX === "undefined") throw new Error("Excel-Parser nicht geladen");
-    const response = await fetch(PLAYER_EXCEL_URL + "?v=" + Date.now(), {cache:"no-store"});
+    // Externe Excel-Datei nicht unbegrenzt laden lassen.
+    const excelFetchController = new AbortController();
+    const excelFetchTimeout = window.setTimeout(() => excelFetchController.abort(), 15000);
+    let response;
+    try{
+      response = await fetch(PLAYER_EXCEL_URL + "?v=" + Date.now(), {
+        cache:"no-store",
+        signal:excelFetchController.signal
+      });
+    }finally{
+      window.clearTimeout(excelFetchTimeout);
+    }
     if(!response.ok) throw new Error("Spielerwerte.xlsx HTTP " + response.status);
     const buffer = await response.arrayBuffer();
     const book = XLSX.read(buffer,{type:"array"});
@@ -2468,6 +2479,7 @@ async function loadPlayersFromExcel(){
     if(typeof renderTeamPlayerSelection === "function") renderTeamPlayerSelection();
     if(typeof renderNikolausPlayerPositions === "function") renderNikolausPlayerPositions();
     if(typeof refreshHallTournamentDrawReadiness === "function") refreshHallTournamentDrawReadiness();
+    if(typeof refreshReturnRoundReadiness === "function") refreshReturnRoundReadiness();
     return true;
   }catch(err){
     console.warn("Spielerwerte/Positionsprioritäten aus Excel konnten nicht geladen werden:",err);
@@ -2478,6 +2490,7 @@ async function loadPlayersFromExcel(){
     if(typeof renderPlayerRoster === "function") renderPlayerRoster();
     if(typeof renderNikolausPlayerPositions === "function") renderNikolausPlayerPositions();
     if(typeof refreshHallTournamentDrawReadiness === "function") refreshHallTournamentDrawReadiness();
+    if(typeof refreshReturnRoundReadiness === "function") refreshReturnRoundReadiness();
     return false;
   }
 }
@@ -4757,7 +4770,22 @@ function renderMode(mode, options = {}){
     const fixed=new Set(plan.fixed);
     results.innerHTML=`<div class="return-round-days">${plan.days.map(day=>`<section class="return-round-day"><h3>${day.number}. Spieltag · ${day.players.length} Spieler</h3><ol>${day.players.map(p=>`<li>${returnRoundEscape(displayName(p))}${fixed.has(p)?'<span class="return-round-always">Immer dabei</span>':''}</li>`).join("")}</ol></section>`).join("")}</div><section class="return-round-summary"><h3>Einladungen über alle Spieltage</h3><div class="return-round-summary-grid">${plan.eligible.slice().sort((a,b)=>(plan.counts[b]||0)-(plan.counts[a]||0)||getAutoSubPlanPlayerQuality(b)-getAutoSubPlanPlayerQuality(a)||displayName(a).localeCompare(displayName(b),"de")).map(p=>`<div class="return-round-summary-item"><span>${returnRoundEscape(displayName(p))}</span><strong>${plan.counts[p]||0}×</strong></div>`).join("")}</div></section>`;
   }
-  function refreshReturnRoundReadiness(){const b=document.getElementById("returnRoundDrawBtn"),st=document.getElementById("returnRoundDrawStatus");if(!b||!st)return;const loaded=typeof window.u11PlayersFromExcel==="number"&&window.u11PlayersFromExcel>0;b.disabled=!loaded;st.textContent=loaded?`${getReturnRoundEligiblePlayers().length} aktive Spieler für die Rückrunde erkannt.`:"Spielerkader und Spielerwerte werden aus Excel geladen …";}
+  function refreshReturnRoundReadiness(){
+    const b=document.getElementById("returnRoundDrawBtn");
+    const st=document.getElementById("returnRoundDrawStatus");
+    if(!b||!st)return;
+    const stateKnown=typeof window.u11PlayersFromExcel==="number";
+    const loaded=stateKnown&&window.u11PlayersFromExcel>0;
+    const failed=stateKnown&&window.u11PlayersFromExcel<=0;
+    b.disabled=!loaded;
+    if(loaded){
+      st.textContent=`${getReturnRoundEligiblePlayers().length} aktive Spieler für die Rückrunde erkannt.`;
+    }else if(failed){
+      st.textContent="Die Spielerdaten konnten nicht aus Excel geladen werden. Bitte Internetverbindung und Excel-Datei prüfen und die Seite neu laden.";
+    }else{
+      st.textContent="Spielerkader und Spielerwerte werden aus Excel geladen …";
+    }
+  }
   document.getElementById("returnRoundDrawBtn").addEventListener("click",generateReturnRoundPlan);
   refreshReturnRoundReadiness();
 
@@ -6974,7 +7002,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.271";
+  const APP_VERSION = "1.272";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7134,6 +7162,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.271</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.272</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
