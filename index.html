@@ -597,6 +597,17 @@
   .start-choice strong{display:block;font-size:16px;color:var(--erdweg-black);}
   .start-choice span{display:block;margin-top:5px;font-size:11px;color:var(--ink-soft);line-height:1.35;}
   .start-choice:hover{border-color:var(--erdweg-red);background:#fff7f7;}
+  .return-round-controls{display:flex;justify-content:center;margin:14px 0;}
+  .return-round-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;}
+  .return-round-day{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;min-width:0;}
+  .return-round-day h3{margin:0 0 8px;color:var(--erdweg-black);font-size:15px;}
+  .return-round-day ol{margin:0;padding-left:22px;}
+  .return-round-day li{padding:3px 0;font-size:13px;}
+  .return-round-always{font-size:10px;font-weight:800;color:var(--erdweg-red);margin-left:5px;}
+  .return-round-summary{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;}
+  .return-round-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;}
+  .return-round-summary-item{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #eee;}
+  @media(max-width:700px){.return-round-days{grid-template-columns:1fr;}.return-round-summary-grid{grid-template-columns:1fr;}}
   .hall-draw-divider{border:0;border-top:1px solid var(--line);margin:22px 0 18px;width:100%;}
   .hall-draw-section{text-align:left;}
   .hall-draw-section h3{margin:0 0 6px;font-size:18px;font-weight:900;color:var(--erdweg-black);}
@@ -1142,6 +1153,10 @@ color:#fff;
         <strong>Hallenturniere</strong>
         <span>Hallenturnier Egenburg, Sulzemoos und Amperland</span>
       </button>
+      <button type="button" class="start-choice" id="startReturnRoundPlanningBtn">
+        <strong>Planung Rückrunde</strong>
+        <span>Einladungen für 9 Spieltage planen</span>
+      </button>
       <button type="button" class="start-choice" id="startTimerBtn">
         <strong>Timer &amp; Stoppuhr</strong>
         <span>Countdown und Stoppuhr</span>
@@ -1192,6 +1207,19 @@ color:#fff;
         <div class="hall-draw-status" id="hallTournamentDrawStatus" role="status" aria-live="polite">Spielerkader und Spielerwerte werden aus Excel geladen …</div>
         <div id="hallTournamentDrawResults" aria-live="polite"></div>
       </section>
+    </div>
+  </div>
+
+  <div id="returnRoundPlanningMode" class="mode-section" style="display:none;">
+    <button type="button" class="mode-back" data-back="start">← Auswahl</button>
+    <div class="card">
+      <h2>Planung Rückrunde</h2>
+      <div class="start-menu-sub">Einladungen für die 9 Spieltage der Rückrunde</div>
+      <div class="return-round-controls">
+        <button type="button" class="hall-draw-button" id="returnRoundDrawBtn" disabled>Spieler würfeln</button>
+      </div>
+      <div class="hall-draw-status" id="returnRoundDrawStatus" role="status" aria-live="polite">Spielerkader und Spielerwerte werden aus Excel geladen …</div>
+      <div id="returnRoundResults" aria-live="polite"></div>
     </div>
   </div>
 
@@ -4463,6 +4491,7 @@ function renderMode(mode, options = {}){
     startMenu.style.display = "none";
     trainingHubMode.style.display = mode === "trainingHub" ? "block" : "none";
     document.getElementById("hallTournamentHubMode").style.display = mode === "hallTournamentHub" ? "block" : "none";
+    document.getElementById("returnRoundPlanningMode").style.display = mode === "returnRoundPlanning" ? "block" : "none";
     matchdayHubMode.style.display = mode === "matchdayHub" ? "block" : "none";
     lineupMode.style.display = mode === "lineup" ? "block" : "none";
     trainingMode.style.display = mode === "training" ? "block" : "none";
@@ -4503,6 +4532,7 @@ function renderMode(mode, options = {}){
     startMenu.style.display = "block";
     trainingHubMode.style.display = "none";
     document.getElementById("hallTournamentHubMode").style.display = "none";
+    document.getElementById("returnRoundPlanningMode").style.display = "none";
     matchdayHubMode.style.display = "none";
     lineupMode.style.display = "none";
     trainingMode.style.display = "none";
@@ -4524,7 +4554,7 @@ function renderMode(mode, options = {}){
   const APP_NAV_STATE_KEY = "u11CoachNavigation";
   const APP_NAV_MODES = new Set([
     "startMenu", "trainingHub", "matchdayHub", "checklist", "lineup",
-    "training", "teams", "trainingStrengthGroups", "timer", "matchHistory", "hallTournamentHub", "nikolausTournament",
+    "training", "teams", "trainingStrengthGroups", "timer", "matchHistory", "hallTournamentHub", "returnRoundPlanning", "nikolausTournament",
     "playerRoster", "injuries", "autoSubstitutionPlan", "liga"
   ]);
   let currentAppMode = "startMenu";
@@ -4663,10 +4693,74 @@ function renderMode(mode, options = {}){
   startTimerBtn.addEventListener("click", () => showMode("timer"));
   startMatchHistoryBtn.addEventListener("click", () => showMode("matchHistory"));
   document.getElementById("startHallTournamentsBtn").addEventListener("click", () => showMode("hallTournamentHub"));
+  document.getElementById("startReturnRoundPlanningBtn").addEventListener("click", () => showMode("returnRoundPlanning"));
   document.getElementById("hallHubNikolausTournamentBtn").addEventListener("click", () => showMode("nikolausTournament"));
 
   // Kaderverteilung für die drei Hallenturniere. Die drei gesetzten Spieler
   // kommen in jedem Turnier vor; alle übrigen aktiven Kaderspieler mindestens einmal.
+  // Rückrundenplanung: 9 Spieltage mit gleichmäßiger, leistungsorientierter Rotation.
+  const RETURN_ROUND_ALWAYS_PLAYERS = ["Bastian", "Lucas Stegmair", "Maximilian Rohbeck"];
+  const RETURN_ROUND_EXCLUDED_PLAYERS = ["Ali", "Tamino", "Maxim"];
+  const RETURN_ROUND_DAYS = 9;
+  const RETURN_ROUND_SQUAD_SIZE = 9;
+  let currentReturnRoundPlan = null;
+  function returnRoundEscape(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function getReturnRoundEligiblePlayers(){
+    const excluded=new Set(RETURN_ROUND_EXCLUDED_PLAYERS);
+    return Object.keys(PLAYERS).filter(p=>p!=="Neuer Spieler" && playerIsInSquad(p) && !excluded.has(p));
+  }
+  function generateReturnRoundPlan(){
+    const status=document.getElementById("returnRoundDrawStatus");
+    const results=document.getElementById("returnRoundResults");
+    const button=document.getElementById("returnRoundDrawBtn");
+    const eligible=getReturnRoundEligiblePlayers();
+    const fixed=RETURN_ROUND_ALWAYS_PLAYERS.filter(p=>eligible.includes(p));
+    if(fixed.length!==3){status.textContent="Die drei gesetzten Spieler konnten nicht vollständig im aktiven Excel-Kader gefunden werden.";return;}
+    const others=eligible.filter(p=>!fixed.includes(p));
+    const squadSize=Math.min(RETURN_ROUND_SQUAD_SIZE,eligible.length);
+    const slotsPerDay=squadSize-fixed.length;
+    if(slotsPerDay<1){status.textContent="Zu wenige aktive Spieler für die Rückrundenplanung.";return;}
+    const counts=Object.fromEntries(eligible.map(p=>[p,0]));
+    const days=Array.from({length:RETURN_ROUND_DAYS},(_,i)=>({number:i+1,players:[...fixed]}));
+    // Stärke bestimmt die Häufigkeit; zufällige Tagesreihenfolge sorgt bei jedem Klick für eine neue Auslosung.
+    const quality=Object.fromEntries(others.map(p=>[p,Math.max(0.1,getAutoSubPlanPlayerQuality(p))]));
+    const totalSlots=slotsPerDay*RETURN_ROUND_DAYS;
+    const totalWeight=others.reduce((sum,p)=>sum+quality[p],0)||1;
+    const target=Object.fromEntries(others.map(p=>[p,Math.max(1,Math.floor(totalSlots*quality[p]/totalWeight))]));
+    // Zunächst jedem verfügbaren Spieler mindestens einen Spieltag zuweisen.
+    const shuffled=others.slice().sort(()=>Math.random()-0.5);
+    let assignments=days.map(()=>[]);
+    shuffled.forEach((p,i)=>assignments[i%RETURN_ROUND_DAYS].push(p));
+    // Freie Plätze anhand der Sollhäufigkeit und Stärke verteilen; pro Spieltag keine Doppelungen.
+    for(let d=0;d<RETURN_ROUND_DAYS;d++){
+      while(assignments[d].length<slotsPerDay){
+        const candidates=others.filter(p=>!assignments[d].includes(p));
+        candidates.sort((a,b)=>{const da=(target[b]||1)-(counts[b]||0), db=(target[a]||1)-(counts[a]||0); return (target[b]-(counts[b]||0))-(target[a]-(counts[a]||0)) || quality[b]-quality[a] || Math.random()-.5;});
+        const pick=candidates[0]; if(!pick)break; assignments[d].push(pick);
+      }
+    }
+    // Überfüllte Erstzuweisungen auflösen und anschließend alle Kaderplätze auffüllen.
+    assignments=assignments.map(a=>a.slice(0,slotsPerDay));
+    for(let d=0;d<RETURN_ROUND_DAYS;d++) while(assignments[d].length<slotsPerDay){
+      const candidates=others.filter(p=>!assignments[d].includes(p));
+      candidates.sort((a,b)=>((target[b]||1)-(counts[b]||0))-((target[a]||1)-(counts[a]||0)) || quality[b]-quality[a] || Math.random()-.5);
+      const p=candidates[0]; if(!p)break; assignments[d].push(p);
+    }
+    days.forEach((day,i)=>{day.players.push(...assignments[i]); day.players.forEach(p=>counts[p]++);});
+    currentReturnRoundPlan={days,eligible,counts,fixed,generatedAt:new Date().toISOString()};
+    renderReturnRoundPlan(currentReturnRoundPlan);
+    if(button)button.textContent="Neu würfeln";
+    status.textContent=`${eligible.length} Spieler berücksichtigt · ${squadSize} Einladungen pro Spieltag.`;
+  }
+  function renderReturnRoundPlan(plan){
+    const results=document.getElementById("returnRoundResults"); if(!results||!plan)return;
+    const fixed=new Set(plan.fixed);
+    results.innerHTML=`<div class="return-round-days">${plan.days.map(day=>`<section class="return-round-day"><h3>${day.number}. Spieltag · ${day.players.length} Spieler</h3><ol>${day.players.map(p=>`<li>${returnRoundEscape(displayName(p))}${fixed.has(p)?'<span class="return-round-always">Immer dabei</span>':''}</li>`).join("")}</ol></section>`).join("")}</div><section class="return-round-summary"><h3>Einladungen über alle Spieltage</h3><div class="return-round-summary-grid">${plan.eligible.slice().sort((a,b)=>(plan.counts[b]||0)-(plan.counts[a]||0)||getAutoSubPlanPlayerQuality(b)-getAutoSubPlanPlayerQuality(a)||displayName(a).localeCompare(displayName(b),"de")).map(p=>`<div class="return-round-summary-item"><span>${returnRoundEscape(displayName(p))}</span><strong>${plan.counts[p]||0}×</strong></div>`).join("")}</div></section>`;
+  }
+  function refreshReturnRoundReadiness(){const b=document.getElementById("returnRoundDrawBtn"),st=document.getElementById("returnRoundDrawStatus");if(!b||!st)return;const loaded=typeof window.u11PlayersFromExcel==="number"&&window.u11PlayersFromExcel>0;b.disabled=!loaded;st.textContent=loaded?`${getReturnRoundEligiblePlayers().length} aktive Spieler für die Rückrunde erkannt.`:"Spielerkader und Spielerwerte werden aus Excel geladen …";}
+  document.getElementById("returnRoundDrawBtn").addEventListener("click",generateReturnRoundPlan);
+  refreshReturnRoundReadiness();
+
   const HALL_TOURNAMENTS = [
     {id:"egenburg", name:"Hallenturnier Egenburg"},
     {id:"sulzemoos", name:"Hallenturnier Sulzemoos"},
@@ -6880,7 +6974,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.270";
+  const APP_VERSION = "1.271";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7040,6 +7134,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.270</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.271</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

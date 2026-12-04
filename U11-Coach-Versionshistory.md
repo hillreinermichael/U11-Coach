@@ -1,3 +1,8 @@
+## V1.271
+- Neue Startseiten-Kachel „Planung Rückrunde“ mit 9 Spieltagen.
+- Einladungsplanung: Bastian, Lucas Stegmair und Maximilian Rohbeck sind immer dabei; Ali, Tamino und Maxim sind ausgeschlossen.
+- Übrige Spieler werden anhand ihrer Stärke möglichst ausgewogen über die 9 Spieltage verteilt; Neu-Würfeln erstellt eine neue Verteilung.
+
 ## V1.270
 - Hallenturnier-Rechner: Ali, Maxim, Noah und Kristof werden jeweils genau einem Turnier zugeordnet und können nicht mehrfach ausgewählt werden.
 - Frederik, Lukas Bühling, Ludwig und Emin werden bevorzugt mehrfach eingeplant: zuerst wird ein zweiter, anschließend – soweit freie Plätze vorhanden sind – ein dritter Turniereinsatz vergeben. Bei knappen Plätzen werden stärkere Spieler anhand der Excel-Spielerwerte bevorzugt.
