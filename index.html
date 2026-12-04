@@ -4805,8 +4805,43 @@ function renderMode(mode, options = {}){
     }
 
     const quality = Object.fromEntries(allPlayers.map(player => [player, getHallDrawPlayerQuality(player)]));
-    const scoredExtras = extraPlayers.map(player => ({player, score:quality[player], tie:Math.random()}))
-      .sort((a,b) => b.score - a.score || a.tie - b.tie);
+    const qualityValues = Object.values(quality);
+    const minQuality = Math.min(...qualityValues);
+    const maxQuality = Math.max(...qualityValues);
+    const qualityRange = Math.max(0.001, maxQuality - minQuality);
+
+    // Jede Auslosung verwendet neue Zufallswerte. Die Spielerqualität bleibt
+    // ein Gewicht, bestimmt die Einteilung aber nicht mehr nahezu allein.
+    function hallDrawRandom(){
+      if(window.crypto && typeof window.crypto.getRandomValues === "function"){
+        const value = new Uint32Array(1);
+        window.crypto.getRandomValues(value);
+        return value[0] / 4294967296;
+      }
+      return Math.random();
+    }
+    function hallDrawQualityWeight(player){
+      const normalized = (quality[player] - minQuality) / qualityRange;
+      return 0.8 + normalized * 1.7;
+    }
+    function hallDrawWeightedPick(entries, getWeight){
+      const weights = entries.map(entry => Math.max(0.001, getWeight(entry)));
+      const total = weights.reduce((sum, weight) => sum + weight, 0);
+      let ticket = hallDrawRandom() * total;
+      for(let index = 0; index < entries.length; index++){
+        ticket -= weights[index];
+        if(ticket <= 0) return entries[index];
+      }
+      return entries[entries.length - 1];
+    }
+
+    // Gewichtete Zufallsreihenfolge: stärkere Spieler kommen tendenziell
+    // früher in die Verteilung, die Reihenfolge wird aber bei jedem Klick neu gezogen.
+    const randomizedExtras = extraPlayers
+      .map(player => ({player, key:-Math.log(Math.max(hallDrawRandom(), Number.EPSILON)) / hallDrawQualityWeight(player)}))
+      .sort((a,b) => a.key - b.key)
+      .map(entry => entry.player);
+
     const teams = HALL_TOURNAMENTS.map(tournament => ({
       id:tournament.id,
       name:tournament.name,
@@ -4818,44 +4853,56 @@ function renderMode(mode, options = {}){
     function averageTeamQuality(team){
       return team.players.length ? team.score / team.players.length : 0;
     }
-    function chooseWeakestBalancedTeam(candidates){
-      const minAverage = Math.min(...candidates.map(averageTeamQuality));
-      const tied = candidates.filter(team => Math.abs(averageTeamQuality(team) - minAverage) < 0.0001);
-      return tied[Math.floor(Math.random() * tied.length)];
+    function chooseBalancedTeam(candidates){
+      if(candidates.length === 1) return candidates[0];
+      const maxAverage = Math.max(...candidates.map(averageTeamQuality));
+      // Teams mit geringerer Durchschnittsstärke werden bevorzugt, aber nicht
+      // deterministisch ausgewählt. So bleiben die Mannschaften ausgewogen,
+      // während die Zusammensetzung bei jedem Würfeln wirklich neu entsteht.
+      const temperature = Math.max(1.0, qualityRange * 0.48);
+      return hallDrawWeightedPick(candidates, team => {
+        const balanceWeight = Math.exp((maxAverage - averageTeamQuality(team)) / temperature);
+        return balanceWeight * (0.75 + hallDrawRandom() * 0.5);
+      });
     }
 
-    // Zuerst wird jeder Nicht-Festspieler genau einem Turnier zugeordnet.
-    // Die Teams bleiben möglichst gleich groß; stärkere Spieler werden auf
-    // das jeweils schwächere Team verteilt, damit die Kader ausgeglichen sind.
-    for(const entry of scoredExtras){
-      const availableTeams = teams.filter(team => team.players.length < playerCount);
-      if(!availableTeams.length) break;
-      const minExtraCount = Math.min(...availableTeams.map(team => team.players.length - HALL_DRAW_FIXED_PLAYERS.length));
-      const leastFilled = availableTeams.filter(team => team.players.length - HALL_DRAW_FIXED_PLAYERS.length === minExtraCount);
-      const team = chooseWeakestBalancedTeam(leastFilled);
-      team.players.push(entry.player);
-      team.score += entry.score;
-      appearanceCount[entry.player]++;
+    // Zunächst erhält jeder Nicht-Festspieler genau einen Turniereinsatz.
+    // Kadergrößen bleiben dabei möglichst gleich verteilt.
+    for(const player of randomizedExtras){
+      const openTeams = teams.filter(team => team.players.length < playerCount);
+      if(!openTeams.length) break;
+      const minExtraCount = Math.min(...openTeams.map(team => team.players.length - HALL_DRAW_FIXED_PLAYERS.length));
+      const leastFilled = openTeams.filter(team => team.players.length - HALL_DRAW_FIXED_PLAYERS.length === minExtraCount);
+      const team = chooseBalancedTeam(leastFilled);
+      team.players.push(player);
+      team.score += quality[player];
+      appearanceCount[player]++;
     }
 
-    // Freie Plätze werden mit den stärksten Spielern aufgefüllt, die bisher
-    // am seltensten vorkommen. Kein Spieler wird doppelt im selben Team geführt.
+    // Verbleibende Plätze gehen bevorzugt an stärkere Spieler mit bisher
+    // wenigen Einsätzen. Die Auswahl wird bei jedem Klick neu ausgelost.
     while(teams.some(team => team.players.length < playerCount)){
-      const candidates = extraPlayers
-        .filter(player => appearanceCount[player] < HALL_TOURNAMENTS.length &&
-          teams.some(team => team.players.length < playerCount && !team.players.includes(player)))
-        .map(player => ({player, count:appearanceCount[player], score:quality[player], tie:Math.random()}))
-        .sort((a,b) => a.count - b.count || b.score - a.score || a.tie - b.tie);
-      if(!candidates.length){
+      const openTeams = teams.filter(team => team.players.length < playerCount);
+      const minTeamSize = Math.min(...openTeams.map(team => team.players.length));
+      const balancedOpenTeams = openTeams.filter(team => team.players.length === minTeamSize);
+      const eligible = extraPlayers
+        .map(player => ({
+          player,
+          count:appearanceCount[player],
+          possibleTeams:balancedOpenTeams.filter(team => !team.players.includes(player))
+        }))
+        .filter(entry => entry.possibleTeams.length > 0);
+      if(!eligible.length){
         status.textContent = "Die Spieler lassen sich mit der gewählten Kadergröße nicht vollständig verteilen. Bitte 9 Spieler je Turnier auswählen.";
         results.innerHTML = "";
         return;
       }
-      const selected = candidates[0];
-      const possibleTeams = teams.filter(team => team.players.length < playerCount && !team.players.includes(selected.player));
-      const team = chooseWeakestBalancedTeam(possibleTeams);
+      const minAppearances = Math.min(...eligible.map(entry => entry.count));
+      const leastUsed = eligible.filter(entry => entry.count === minAppearances);
+      const selected = hallDrawWeightedPick(leastUsed, entry => hallDrawQualityWeight(entry.player));
+      const team = chooseBalancedTeam(selected.possibleTeams);
       team.players.push(selected.player);
-      team.score += selected.score;
+      team.score += quality[selected.player];
       appearanceCount[selected.player]++;
     }
 
@@ -6810,7 +6857,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.268";
+  const APP_VERSION = "1.269";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -6970,6 +7017,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.268</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.269</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

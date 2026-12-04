@@ -1,3 +1,9 @@
+## V1.269
+- Hallenturnier-Rechner: „Neu würfeln“ erstellt jetzt bei jedem Klick eine vollständig neue, gewichtete Zufallsverteilung statt überwiegend dieselbe feste Spielerverteilung mit gelegentlich wechselnder Turnierzuordnung.
+- Die bestehenden Regeln bleiben erhalten: Bastian, Maximilian Rohbeck und Lucas Stegmair sind bei allen drei Turnieren gesetzt; alle aktiven Spieler werden mindestens einmal berücksichtigt; 8 bzw. bei Bedarf 9 Spieler pro Turnier; stärkere Spieler werden bei zusätzlichen Einsätzen bevorzugt.
+- Die Zufallsauswahl nutzt neue Zufallswerte pro Auslosung und berücksichtigt weiterhin eine möglichst ausgeglichene Teamstärke und Kadergröße.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.269** synchronisiert.
+
 ## V1.268
 - Fehler der automatischen Versionsprüfung behoben: Die interne `APP_VERSION` war noch auf **1.263** gesetzt, obwohl `version.json`, Service Worker und sichtbare Versionsanzeige bereits neuere Versionen auswiesen. Dadurch wurde fälschlich wiederholt ein Update angeboten.
 - Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.268** synchronisiert.
