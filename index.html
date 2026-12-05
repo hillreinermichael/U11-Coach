@@ -1078,6 +1078,8 @@ color:#fff;
   .nikolaus-player-list{margin:0;padding:2px 14px 12px 38px;display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;}
   .nikolaus-player-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:5px 2px;font-size:14px;font-weight:700;color:var(--erdweg-black);}
   .nikolaus-player-name{min-width:0;}
+  .nikolaus-player-name-struck{text-decoration:line-through;text-decoration-thickness:2px;opacity:.65;}
+  .nikolaus-sick-marker{margin-left:3px;color:#b42318;font-size:11px;font-weight:900;white-space:nowrap;}
   .nikolaus-position-tag{flex:none;padding:3px 7px;border-radius:999px;background:#f0f1f3;color:#454545;font-size:10px;font-weight:800;line-height:1.25;white-space:nowrap;}
   .nikolaus-plan-link-wrap{margin-top:16px;text-align:center;}
   .nikolaus-plan-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;border-radius:9px;background:var(--erdweg-red);color:#fff;font-size:13px;font-weight:800;text-decoration:none;text-align:center;}
@@ -2655,7 +2657,24 @@ function renderNikolausPlayerPositions(){
     const playerId = internalPlayerName(row.dataset.nikolausPlayer);
     const nameEl = row.querySelector(".nikolaus-player-name");
     const positionEl = row.querySelector(".nikolaus-position-tag");
-    if(nameEl) nameEl.textContent = displayName(playerId);
+    if(nameEl){
+      nameEl.replaceChildren();
+      if(playerId === "Tamino"){
+        const struckName = document.createElement("span");
+        struckName.className = "nikolaus-player-name-struck";
+        struckName.textContent = displayName(playerId);
+        const sickMarker = document.createElement("span");
+        sickMarker.className = "nikolaus-sick-marker";
+        sickMarker.textContent = "(K)";
+        nameEl.append(struckName, sickMarker);
+        nameEl.setAttribute("aria-label", "Tamino (K) – krank");
+        nameEl.title = "Krank";
+      } else {
+        nameEl.textContent = displayName(playerId);
+        nameEl.removeAttribute("aria-label");
+        nameEl.removeAttribute("title");
+      }
+    }
     if(!positionEl) return;
 
     const priority = getPositionPriority(playerId);
@@ -4713,62 +4732,105 @@ function renderMode(mode, options = {}){
   // kommen in jedem Turnier vor; alle übrigen aktiven Kaderspieler mindestens einmal.
   // Rückrundenplanung: 9 Spieltage mit gleichmäßiger, leistungsorientierter Rotation.
   const RETURN_ROUND_ALWAYS_PLAYERS = ["Bastian", "Lucas Stegmair", "Maximilian Rohbeck"];
+  const RETURN_ROUND_SEVEN_GAME_PLAYERS = ["Frederik", "Emin", "Lukas Bühling", "Ludwig"];
+  const RETURN_ROUND_EXTRA_PRIORITY_PLAYERS = ["Lukas Kreitmair", "Daniel"];
   const RETURN_ROUND_EXCLUDED_PLAYERS = ["Ali", "Tamino", "Maxim"];
   const RETURN_ROUND_DAYS = 9;
   const RETURN_ROUND_SQUAD_SIZE = 9;
   let currentReturnRoundPlan = null;
   function returnRoundEscape(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function getReturnRoundSquadPlayers(){
+    return Object.keys(PLAYERS).filter(p=>p!=="Neuer Spieler" && playerIsInSquad(p));
+  }
   function getReturnRoundEligiblePlayers(){
     const excluded=new Set(RETURN_ROUND_EXCLUDED_PLAYERS);
-    return Object.keys(PLAYERS).filter(p=>p!=="Neuer Spieler" && playerIsInSquad(p) && !excluded.has(p));
+    return getReturnRoundSquadPlayers().filter(p=>!excluded.has(p));
+  }
+  function shuffleReturnRound(list){
+    const copy=list.slice();
+    for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+    return copy;
   }
   function generateReturnRoundPlan(){
     const status=document.getElementById("returnRoundDrawStatus");
     const results=document.getElementById("returnRoundResults");
     const button=document.getElementById("returnRoundDrawBtn");
+    const squadPlayers=getReturnRoundSquadPlayers();
     const eligible=getReturnRoundEligiblePlayers();
     const fixed=RETURN_ROUND_ALWAYS_PLAYERS.filter(p=>eligible.includes(p));
-    if(fixed.length!==3){status.textContent="Die drei gesetzten Spieler konnten nicht vollständig im aktiven Excel-Kader gefunden werden.";return;}
-    const others=eligible.filter(p=>!fixed.includes(p));
-    const squadSize=Math.min(RETURN_ROUND_SQUAD_SIZE,eligible.length);
+    const sevenGamePlayers=RETURN_ROUND_SEVEN_GAME_PLAYERS.filter(p=>eligible.includes(p));
+    if(fixed.length!==RETURN_ROUND_ALWAYS_PLAYERS.length){
+      status.textContent="Bastian, Stegmair und Rohbeck müssen im aktiven Excel-Kader vorhanden sein.";return;
+    }
+    if(sevenGamePlayers.length!==RETURN_ROUND_SEVEN_GAME_PLAYERS.length){
+      status.textContent="Frederik, Emin, Bühling und Ludwig müssen im aktiven Excel-Kader vorhanden sein.";return;
+    }
+    const squadSize=RETURN_ROUND_SQUAD_SIZE;
     const slotsPerDay=squadSize-fixed.length;
-    if(slotsPerDay<1){status.textContent="Zu wenige aktive Spieler für die Rückrundenplanung.";return;}
-    const counts=Object.fromEntries(eligible.map(p=>[p,0]));
-    const days=Array.from({length:RETURN_ROUND_DAYS},(_,i)=>({number:i+1,players:[...fixed]}));
-    // Stärke bestimmt die Häufigkeit; zufällige Tagesreihenfolge sorgt bei jedem Klick für eine neue Auslosung.
-    const quality=Object.fromEntries(others.map(p=>[p,Math.max(0.1,getAutoSubPlanPlayerQuality(p))]));
-    const totalSlots=slotsPerDay*RETURN_ROUND_DAYS;
-    const totalWeight=others.reduce((sum,p)=>sum+quality[p],0)||1;
-    const target=Object.fromEntries(others.map(p=>[p,Math.max(1,Math.floor(totalSlots*quality[p]/totalWeight))]));
-    // Zunächst jedem verfügbaren Spieler mindestens einen Spieltag zuweisen.
-    const shuffled=others.slice().sort(()=>Math.random()-0.5);
-    let assignments=days.map(()=>[]);
-    shuffled.forEach((p,i)=>assignments[i%RETURN_ROUND_DAYS].push(p));
-    // Freie Plätze anhand der Sollhäufigkeit und Stärke verteilen; pro Spieltag keine Doppelungen.
-    for(let d=0;d<RETURN_ROUND_DAYS;d++){
-      while(assignments[d].length<slotsPerDay){
-        const candidates=others.filter(p=>!assignments[d].includes(p));
-        candidates.sort((a,b)=>{const da=(target[b]||1)-(counts[b]||0), db=(target[a]||1)-(counts[a]||0); return (target[b]-(counts[b]||0))-(target[a]-(counts[a]||0)) || quality[b]-quality[a] || Math.random()-.5;});
-        const pick=candidates[0]; if(!pick)break; assignments[d].push(pick);
+    if(eligible.length<squadSize){status.textContent=`Es sind nur ${eligible.length} einplanbare Spieler im Kader. Für 9 Spieler pro Spieltag werden mindestens 9 benötigt.`;return;}
+    const rotating=eligible.filter(p=>!fixed.includes(p)&&!sevenGamePlayers.includes(p));
+    const variableSlots=slotsPerDay*RETURN_ROUND_DAYS;
+    const prioritySlots=sevenGamePlayers.length*7;
+    const remainingSlots=variableSlots-prioritySlots;
+    if(remainingSlots<rotating.length*2){
+      status.textContent="Mit den aktuellen Kadergrößen ist eine Einladung von mindestens 2 Spielen für alle übrigen Spieler nicht möglich.";return;
+    }
+    if(remainingSlots>rotating.length*RETURN_ROUND_DAYS){
+      status.textContent="Die festen Einladungszahlen lassen sich mit der aktuellen Anzahl übriger Spieler nicht verteilen.";return;
+    }
+    const quality=Object.fromEntries(eligible.map(p=>[p,Number(getAutoSubPlanPlayerQuality(p))||0]));
+    const targets={};
+    fixed.forEach(p=>targets[p]=RETURN_ROUND_DAYS);
+    sevenGamePlayers.forEach(p=>targets[p]=7);
+    rotating.forEach(p=>targets[p]=2);
+    // Alle übrigen Plätze werden gleichmäßig verteilt; bei Restplätzen erhalten
+    // die stärkeren Spieler zuerst eine zusätzliche Einladung (z. B. 5/5/4/4/4/4).
+    let extras=remainingSlots-rotating.length*2;
+    const extraPriority=new Set(RETURN_ROUND_EXTRA_PRIORITY_PLAYERS);
+    const rankedRotating=rotating.slice().sort((a,b)=>(Number(extraPriority.has(b))-Number(extraPriority.has(a)))||quality[b]-quality[a]||displayName(a).localeCompare(displayName(b),"de"));
+    while(extras>0&&rankedRotating.length){
+      for(const player of rankedRotating){
+        if(extras<=0)break;
+        if(targets[player]<RETURN_ROUND_DAYS){targets[player]++;extras--;}
       }
     }
-    // Überfüllte Erstzuweisungen auflösen und anschließend alle Kaderplätze auffüllen.
-    assignments=assignments.map(a=>a.slice(0,slotsPerDay));
-    for(let d=0;d<RETURN_ROUND_DAYS;d++) while(assignments[d].length<slotsPerDay){
-      const candidates=others.filter(p=>!assignments[d].includes(p));
-      candidates.sort((a,b)=>((target[b]||1)-(counts[b]||0))-((target[a]||1)-(counts[a]||0)) || quality[b]-quality[a] || Math.random()-.5);
-      const p=candidates[0]; if(!p)break; assignments[d].push(p);
+    if(extras>0||Object.values(targets).reduce((sum,n)=>sum+n,0)!==RETURN_ROUND_DAYS*squadSize){
+      status.textContent="Die gewünschte Einladungsverteilung kann mit diesem Kader nicht vollständig erstellt werden.";return;
     }
-    days.forEach((day,i)=>{day.players.push(...assignments[i]); day.players.forEach(p=>counts[p]++);});
-    currentReturnRoundPlan={days,eligible,counts,fixed,generatedAt:new Date().toISOString()};
+    if(Object.values(targets).some(n=>n>RETURN_ROUND_DAYS)){
+      status.textContent="Die berechnete Anzahl der Einladungen überschreitet die 9 Spieltage.";return;
+    }
+    // Zufällige Havel-Hakimi-Verteilung: exakte Einladungszahlen, höchstens
+    // eine Einladung je Spieler und Spieltag und jedes Team mit 9 Spielern.
+    const days=Array.from({length:RETURN_ROUND_DAYS},(_,i)=>({number:i+1,players:[...fixed]}));
+    const scheduledPlayers=[...sevenGamePlayers,...rotating];
+    const remaining=Object.fromEntries(scheduledPlayers.map(p=>[p,targets[p]]));
+    const dayOrder=shuffleReturnRound(days.map((_,i)=>i));
+    for(const dayIndex of dayOrder){
+      const randomized=shuffleReturnRound(scheduledPlayers.filter(p=>remaining[p]>0));
+      randomized.sort((a,b)=>remaining[b]-remaining[a]);
+      const selected=randomized.slice(0,slotsPerDay);
+      if(selected.length!==slotsPerDay){status.textContent="Die Auslosung konnte nicht vollständig erstellt werden. Bitte erneut würfeln.";return;}
+      selected.forEach(p=>remaining[p]--);
+      days[dayIndex].players.push(...shuffleReturnRound(selected));
+    }
+    if(Object.values(remaining).some(n=>n!==0)){
+      status.textContent="Die Einladungen konnten nicht exakt verteilt werden. Bitte erneut würfeln.";return;
+    }
+    const summaryPlayers=[...new Set([...squadPlayers,...RETURN_ROUND_EXCLUDED_PLAYERS])];
+    const counts=Object.fromEntries(summaryPlayers.map(p=>[p,0]));
+    days.forEach(day=>day.players.forEach(p=>counts[p]=(counts[p]||0)+1));
+    currentReturnRoundPlan={days,eligible,squadPlayers:summaryPlayers,counts,fixed,targets,generatedAt:new Date().toISOString()};
     renderReturnRoundPlan(currentReturnRoundPlan);
     if(button)button.textContent="Neu würfeln";
-    status.textContent=`${eligible.length} Spieler berücksichtigt · ${squadSize} Einladungen pro Spieltag.`;
+    status.textContent=`${eligible.length} einplanbare Spieler · ${RETURN_ROUND_DAYS} Spieltage · ${squadSize} Spieler pro Spieltag.`;
   }
   function renderReturnRoundPlan(plan){
     const results=document.getElementById("returnRoundResults"); if(!results||!plan)return;
     const fixed=new Set(plan.fixed);
-    results.innerHTML=`<div class="return-round-days">${plan.days.map(day=>`<section class="return-round-day"><h3>${day.number}. Spieltag · ${day.players.length} Spieler</h3><ol>${day.players.map(p=>`<li>${returnRoundEscape(displayName(p))}${fixed.has(p)?'<span class="return-round-always">Immer dabei</span>':''}</li>`).join("")}</ol></section>`).join("")}</div><section class="return-round-summary"><h3>Einladungen über alle Spieltage</h3><div class="return-round-summary-grid">${plan.eligible.slice().sort((a,b)=>(plan.counts[b]||0)-(plan.counts[a]||0)||getAutoSubPlanPlayerQuality(b)-getAutoSubPlanPlayerQuality(a)||displayName(a).localeCompare(displayName(b),"de")).map(p=>`<div class="return-round-summary-item"><span>${returnRoundEscape(displayName(p))}</span><strong>${plan.counts[p]||0}×</strong></div>`).join("")}</div></section>`;
+    const zeroPlayers=new Set(RETURN_ROUND_EXCLUDED_PLAYERS);
+    const summaryPlayers=(plan.squadPlayers||plan.eligible).slice().sort((a,b)=>(plan.counts[b]||0)-(plan.counts[a]||0)||getAutoSubPlanPlayerQuality(b)-getAutoSubPlanPlayerQuality(a)||displayName(a).localeCompare(displayName(b),"de"));
+    results.innerHTML=`<div class="return-round-days">${plan.days.map(day=>`<section class="return-round-day"><h3>${day.number}. Spieltag · ${day.players.length} Spieler</h3><ol>${day.players.map(p=>`<li>${returnRoundEscape(displayName(p))}${fixed.has(p)?'<span class="return-round-always">Immer dabei</span>':''}</li>`).join("")}</ol></section>`).join("")}</div><section class="return-round-summary"><h3>Einladungen über alle Spieltage</h3><div class="return-round-summary-grid">${summaryPlayers.map(p=>`<div class="return-round-summary-item"><span>${returnRoundEscape(displayName(p))}${zeroPlayers.has(p)?' <small>(nicht eingeplant)</small>':''}</span><strong>${plan.counts[p]||0}×</strong></div>`).join("")}</div></section>`;
   }
   function refreshReturnRoundReadiness(){
     const b=document.getElementById("returnRoundDrawBtn");
@@ -4779,7 +4841,7 @@ function renderMode(mode, options = {}){
     const failed=stateKnown&&window.u11PlayersFromExcel<=0;
     b.disabled=!loaded;
     if(loaded){
-      st.textContent=`${getReturnRoundEligiblePlayers().length} aktive Spieler für die Rückrunde erkannt.`;
+      st.textContent=`${getReturnRoundEligiblePlayers().length} einplanbare Spieler für die Rückrunde erkannt.`;
     }else if(failed){
       st.textContent="Die Spielerdaten konnten nicht aus Excel geladen werden. Bitte Internetverbindung und Excel-Datei prüfen und die Seite neu laden.";
     }else{
@@ -7002,7 +7064,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.272";
+  const APP_VERSION = "1.274";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7162,6 +7224,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.272</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.274</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

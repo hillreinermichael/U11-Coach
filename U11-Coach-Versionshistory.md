@@ -1,3 +1,14 @@
+## V1.274
+- In der Übersicht „Nikolausturnier 2026“ wird Tamino mit dem Zusatz **(K)** für krank angezeigt.
+- Taminos Name ist zusätzlich durchgestrichen; der Krankheitsvermerk bleibt gut lesbar.
+
+## V1.273
+- Planung Rückrunde angepasst: Bastian, Stegmair und Rohbeck sind bei allen 9 Spieltagen gesetzt.
+- Frederik, Emin, Bühling und Ludwig erhalten jeweils 7 Einladungen.
+- Die übrigen einplanbaren Spieler erhalten mindestens 2 Einladungen; freie Plätze werden gleichmäßig und nach Spielerstärke verteilt (bei bisheriger Kadergröße: Kreitmair und Daniel je 5, weitere Spieler je 4).
+- Ali, Tamino und Maxim werden nicht ausgelost, erscheinen aber in der Übersicht mit 0 Spielen.
+- Die Auslosung verteilt die festgelegten Einladungszahlen zufällig auf die 9 Spieltage, ohne einen Spieler doppelt an einem Spieltag einzuplanen.
+
 ## V1.272
 - Fehler in „Planung Rückrunde“ behoben: Nach dem Laden der Excel-Spielerdaten wird die Schaltfläche „Spieler würfeln“ jetzt freigegeben und der Status aktualisiert.
 - Bei fehlgeschlagenem Excel-Abruf wird statt einer endlosen Ladeanzeige eine verständliche Fehlermeldung angezeigt.
