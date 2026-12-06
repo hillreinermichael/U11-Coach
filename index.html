@@ -636,6 +636,12 @@
   .hall-hub-event-button{display:block;width:100%;font:inherit;text-align:left;cursor:pointer;}
   .hall-hub-event-button:hover{border-color:var(--erdweg-red);background:#fff7f7;}
   .hall-hub-event-button:focus-visible{outline:3px solid var(--erdweg-red);outline-offset:2px;}
+  .hall-tournament-roster-card{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;}
+  .hall-tournament-roster-card h3{margin:0 0 9px;font-size:15px;color:var(--erdweg-black);}
+  .hall-tournament-roster{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;}
+  .hall-tournament-roster li{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#fafafa;font-size:13px;font-weight:800;color:var(--erdweg-black);}
+  .hall-tournament-roster li::before{content:attr(data-number) ".";color:var(--erdweg-red-dark);font-weight:900;min-width:17px;}
+  @media(max-width:520px){.hall-tournament-roster{grid-template-columns:1fr;}}
   .hall-hub-event strong{display:block;font-size:13px;color:var(--erdweg-black);}
   .hall-hub-event span{display:block;margin-top:4px;font-size:11px;color:var(--ink-soft);line-height:1.4;}
   @media(max-width:560px){.hall-draw-controls{align-items:stretch;}.hall-draw-controls label,.hall-draw-controls select,.hall-draw-button{width:100%;}}
@@ -1188,9 +1194,15 @@ color:#fff;
             <strong>Nikolausturnier 2026</strong>
             <span>Mannschaften, Spielplan und Live-Ergebnisanzeige</span>
           </button>
-          <div class="hall-hub-event"><strong>Hallenturnier Egenburg</strong><span>Weitere Informationen folgen.</span></div>
-          <div class="hall-hub-event"><strong>Hallenturnier Sulzemoos</strong><span>Weitere Informationen folgen.</span></div>
-          <div class="hall-hub-event"><strong>Hallenturnier Amperland</strong><span>Weitere Informationen folgen.</span></div>
+          <button type="button" class="hall-hub-event hall-hub-event-button" id="hallHubEgenburgBtn">
+            <strong>Hallenturnier Egenburg</strong><span>9 Spieler · Spielerkader anzeigen</span>
+          </button>
+          <button type="button" class="hall-hub-event hall-hub-event-button" id="hallHubSulzemoosBtn">
+            <strong>Hallenturnier Sulzemoos</strong><span>9 Spieler · Spielerkader anzeigen</span>
+          </button>
+          <button type="button" class="hall-hub-event hall-hub-event-button" id="hallHubAmperlandBtn">
+            <strong>Hallenturnier Amperland</strong><span>9 Spieler · Spielerkader anzeigen</span>
+          </button>
         </div>
       </div>
       <hr class="hall-draw-divider" aria-hidden="true">
@@ -1697,6 +1709,72 @@ color:#fff;
         </div>
       </section>
 
+    </div>
+  </div>
+
+  <div id="hallTournamentEgenburgMode" class="mode-section" style="display:none;">
+    <button type="button" class="mode-back" data-back="hallTournamentHub">← Hallenturniere</button>
+    <div class="card">
+      <h2>Hallenturnier Egenburg</h2>
+      <div class="start-menu-sub">Teilnehmerkader der SpVgg Erdweg U11 · 9 Spieler</div>
+      <section class="hall-tournament-roster-card" aria-label="Spielerkader Hallenturnier Egenburg">
+        <h3>Spielerkader</h3>
+        <ol class="hall-tournament-roster">
+              <li data-number="1">Bastian</li>
+              <li data-number="2">Maximilian R.</li>
+              <li data-number="3">Lucas S.</li>
+              <li data-number="4">Maxim</li>
+              <li data-number="5">Lukas B.</li>
+              <li data-number="6">Jonas</li>
+              <li data-number="7">Frederik</li>
+              <li data-number="8">Ludwig</li>
+              <li data-number="9">Emin</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <div id="hallTournamentSulzemoosMode" class="mode-section" style="display:none;">
+    <button type="button" class="mode-back" data-back="hallTournamentHub">← Hallenturniere</button>
+    <div class="card">
+      <h2>Hallenturnier Sulzemoos</h2>
+      <div class="start-menu-sub">Teilnehmerkader der SpVgg Erdweg U11 · 9 Spieler</div>
+      <section class="hall-tournament-roster-card" aria-label="Spielerkader Hallenturnier Sulzemoos">
+        <h3>Spielerkader</h3>
+        <ol class="hall-tournament-roster">
+              <li data-number="1">Bastian</li>
+              <li data-number="2">Maximilian R.</li>
+              <li data-number="3">Lucas S.</li>
+              <li data-number="4">Florian</li>
+              <li data-number="5">Emin</li>
+              <li data-number="6">Ludwig</li>
+              <li data-number="7">Kenny</li>
+              <li data-number="8">Maximilian M.</li>
+              <li data-number="9">Lukas B.</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <div id="hallTournamentAmperlandMode" class="mode-section" style="display:none;">
+    <button type="button" class="mode-back" data-back="hallTournamentHub">← Hallenturniere</button>
+    <div class="card">
+      <h2>Hallenturnier Amperland</h2>
+      <div class="start-menu-sub">Teilnehmerkader der SpVgg Erdweg U11 · 9 Spieler</div>
+      <section class="hall-tournament-roster-card" aria-label="Spielerkader Hallenturnier Amperland">
+        <h3>Spielerkader</h3>
+        <ol class="hall-tournament-roster">
+              <li data-number="1">Bastian</li>
+              <li data-number="2">Maximilian R.</li>
+              <li data-number="3">Lucas S.</li>
+              <li data-number="4">Ali</li>
+              <li data-number="5">Kristof</li>
+              <li data-number="6">Lukas K.</li>
+              <li data-number="7">Daniel</li>
+              <li data-number="8">Noah</li>
+              <li data-number="9">Frederik</li>
+        </ol>
+      </section>
     </div>
   </div>
 
@@ -4530,6 +4608,9 @@ function renderMode(mode, options = {}){
     timerMode.style.display = mode === "timer" ? "block" : "none";
     matchHistoryMode.style.display = mode === "matchHistory" ? "block" : "none";
     document.getElementById("nikolausTournamentMode").style.display = mode === "nikolausTournament" ? "block" : "none";
+    document.getElementById("hallTournamentEgenburgMode").style.display = mode === "hallTournamentEgenburg" ? "block" : "none";
+    document.getElementById("hallTournamentSulzemoosMode").style.display = mode === "hallTournamentSulzemoos" ? "block" : "none";
+    document.getElementById("hallTournamentAmperlandMode").style.display = mode === "hallTournamentAmperland" ? "block" : "none";
     if(mode === "nikolausTournament"){
       renderNikolausPlayerPositions();
       refreshNikolausPositionPriorities();
@@ -4571,6 +4652,9 @@ function renderMode(mode, options = {}){
     timerMode.style.display = "none";
     matchHistoryMode.style.display = "none";
     document.getElementById("nikolausTournamentMode").style.display = "none";
+    document.getElementById("hallTournamentEgenburgMode").style.display = "none";
+    document.getElementById("hallTournamentSulzemoosMode").style.display = "none";
+    document.getElementById("hallTournamentAmperlandMode").style.display = "none";
     playerRosterMode.style.display = "none";
     injuriesMode.style.display = "none";
     checklistMode.style.display = "none";
@@ -4587,6 +4671,7 @@ function renderMode(mode, options = {}){
   const APP_NAV_MODES = new Set([
     "startMenu", "trainingHub", "matchdayHub", "checklist", "lineup",
     "training", "teams", "trainingStrengthGroups", "timer", "matchHistory", "hallTournamentHub", "returnRoundPlanning", "nikolausTournament",
+    "hallTournamentEgenburg", "hallTournamentSulzemoos", "hallTournamentAmperland",
     "playerRoster", "injuries", "autoSubstitutionPlan", "liga"
   ]);
   let currentAppMode = "startMenu";
@@ -4727,6 +4812,9 @@ function renderMode(mode, options = {}){
   document.getElementById("startHallTournamentsBtn").addEventListener("click", () => showMode("hallTournamentHub"));
   document.getElementById("startReturnRoundPlanningBtn").addEventListener("click", () => showMode("returnRoundPlanning"));
   document.getElementById("hallHubNikolausTournamentBtn").addEventListener("click", () => showMode("nikolausTournament"));
+  document.getElementById("hallHubEgenburgBtn").addEventListener("click", () => showMode("hallTournamentEgenburg"));
+  document.getElementById("hallHubSulzemoosBtn").addEventListener("click", () => showMode("hallTournamentSulzemoos"));
+  document.getElementById("hallHubAmperlandBtn").addEventListener("click", () => showMode("hallTournamentAmperland"));
 
   // Kaderverteilung für die drei Hallenturniere. Die drei gesetzten Spieler
   // kommen in jedem Turnier vor; alle übrigen aktiven Kaderspieler mindestens einmal.
@@ -7064,7 +7152,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.274";
+  const APP_VERSION = "1.275";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7224,6 +7312,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.274</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.275</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

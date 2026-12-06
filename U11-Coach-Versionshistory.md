@@ -1,3 +1,8 @@
+## V1.275
+- Für die Hallenturniere Egenburg, Sulzemoos und Amperland wurden die festgelegten Spielerkader aus der Auswahl vom 05.12.2026 auf jeweils eigene Unterseiten übernommen.
+- Die drei Turnier-Kacheln in der Hallenturnier-Übersicht sind jetzt anklickbar und öffnen den jeweiligen Kader mit 9 Spielern.
+- Zurück-Navigation zur Hallenturnier-Übersicht sowie Browser-Zurück/Vorwärts unterstützen die neuen Unterseiten.
+
 ## V1.274
 - In der Übersicht „Nikolausturnier 2026“ wird Tamino mit dem Zusatz **(K)** für krank angezeigt.
 - Taminos Name ist zusätzlich durchgestrichen; der Krankheitsvermerk bleibt gut lesbar.
