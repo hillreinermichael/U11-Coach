@@ -651,6 +651,7 @@
   .match-history-entry.is-win{background:#e8f5e9;border-color:#b8dcbc;}
   .match-history-entry.is-loss{background:#ffebee;border-color:#efb4bb;}
   .match-history-entry.is-draw{background:#fff8d6;border-color:#eadb7b;}
+  .match-history-entry.is-tournament{background:#fff;border-left:4px solid var(--erdweg-red);}
   .match-history-date{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
   .match-history-type{font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--erdweg-red);text-transform:none;}
   .match-history-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;}
@@ -1634,7 +1635,7 @@ color:#fff;
           <ol class="nikolaus-player-list">
             <li data-nikolaus-player="Florian"><span class="nikolaus-player-name">Florian</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
             <li data-nikolaus-player="Lukas Bühling"><span class="nikolaus-player-name">Lukas B.</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
-            <li data-nikolaus-player="Maxim"><span class="nikolaus-player-name">Maxim</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
+            <li data-nikolaus-player="Maxim"><span class="nikolaus-player-name">Maksim</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
             <li data-nikolaus-player="Tamino"><span class="nikolaus-player-name">Tamino</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
             <li data-nikolaus-player="Frederik"><span class="nikolaus-player-name">Frederik</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
             <li data-nikolaus-player="Lucas Stegmair"><span class="nikolaus-player-name">Lucas S.</span><span class="nikolaus-position-tag">Wird aus Excel geladen …</span></li>
@@ -1723,7 +1724,7 @@ color:#fff;
               <li data-number="1">Bastian</li>
               <li data-number="2">Maximilian R.</li>
               <li data-number="3">Lucas S.</li>
-              <li data-number="4">Maxim</li>
+              <li data-number="4">Maksim</li>
               <li data-number="5">Lukas B.</li>
               <li data-number="6">Jonas</li>
               <li data-number="7">Frederik</li>
@@ -2241,6 +2242,7 @@ const EXCEL_PLAYER_NAME_TO_ID = {
   "Kenny": "Kenny",
   "Kristof": "Kristof",
   "Maxim": "Maxim",
+  "Maksim": "Maxim",
   "Ali": "Ali",
   "Tamino": "Tamino",
   "Jonas": "Jonas",
@@ -2715,6 +2717,7 @@ const DISPLAY_NAME_OVERRIDES = {
 function displayName(p){
   if(!p) return "";
   const normalizedPlayer = internalPlayerName(p);
+  if(normalizedPlayer === "Maxim") return "Maksim";
   // Einheitliche Anzeige für Maximilian Rohbeck: Der ältere Excel-Schreibfehler
   // „Maximilia R.“ bleibt als Import-Alias gültig, wird aber nie mehr angezeigt.
   if(normalizedPlayer === "Maximilian Rohbeck") return "Maximilian R.";
@@ -4540,6 +4543,8 @@ function pickRandomTraining(list, unit){
   }
 
   const MATCH_HISTORY = [
+    { date: "2026-12-06", type: "Nikolausturnier", team: "SpVgg Erdweg U11 (I)", placement: "2. Platz" },
+    { date: "2026-12-06", type: "Nikolausturnier", team: "SpVgg Erdweg U11 (II)", placement: "3. Platz" },
     { date: "2026-11-22", opponent: "VfL Egenburg U11", type: "Punktspiel", venue: "Heim", goalsFor: 4, goalsAgainst: 2 },
     { date: "2026-11-14", opponent: "Haimhausen U11", type: "Punktspiel", venue: "Auswärts", goalsFor: 1, goalsAgainst: 6 },
     { date: "2026-11-08", opponent: "SV Sulzemoos U11", type: "Punktspiel", venue: "Heim", goalsFor: 2, goalsAgainst: 2 },
@@ -4578,6 +4583,19 @@ function pickRandomTraining(list, unit){
     }
     const history = [...MATCH_HISTORY].sort((a,b) => String(b.date).localeCompare(String(a.date)));
     el.innerHTML = history.map(game => {
+      if(game.placement){
+        return `
+          <div class="match-history-entry is-tournament">
+            <div class="match-history-date">
+              <span>${formatMatchDate(game.date)}</span>
+              <span class="match-history-type">${game.type || "Turnier"}</span>
+            </div>
+            <div class="match-history-main">
+              <div class="match-history-opponent">${game.team || "SpVgg Erdweg U11"}</div>
+              <div class="match-history-result">${game.placement}</div>
+            </div>
+          </div>`;
+      }
       const result = game.goalsFor > game.goalsAgainst ? "Sieg" : (game.goalsFor < game.goalsAgainst ? "Niederlage" : "Unentschieden");
       const resultClass = game.goalsFor > game.goalsAgainst ? "is-win" : (game.goalsFor < game.goalsAgainst ? "is-loss" : "is-draw");
       const score = game.venue === "Auswärts"
@@ -7152,7 +7170,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.275";
+  const APP_VERSION = "1.276";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7312,6 +7330,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.275</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.276</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

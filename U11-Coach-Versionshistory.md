@@ -1,3 +1,7 @@
+## V1.276
+- Spielhistorie ergänzt: Beim Nikolausturnier am **06.12.2026** belegte SpVgg Erdweg U11 (I) den **2. Platz** und U11 (II) den **3. Platz**.
+- Der Spielername **Maxim** wird in der App ab sofort als **Maksim** angezeigt. Die bisherige Schreibweise aus der Excel-Datei bleibt als Import-Alias kompatibel.
+
 ## V1.275
 - Für die Hallenturniere Egenburg, Sulzemoos und Amperland wurden die festgelegten Spielerkader aus der Auswahl vom 05.12.2026 auf jeweils eigene Unterseiten übernommen.
 - Die drei Turnier-Kacheln in der Hallenturnier-Übersicht sind jetzt anklickbar und öffnen den jeweiligen Kader mit 9 Spielern.
