@@ -1,3 +1,16 @@
+## V1.278
+- Der Rechner **„Spielerkader für die drei Hallenturniere zusammenstellen“** ist in der Hallenturnier-Übersicht zunächst ausgeblendet.
+- Über die Schaltfläche **„Spielerkader-Rechner anzeigen“** kann der Rechner eingeblendet und anschließend wieder ausgeblendet werden.
+- Die bestehende Auslosungsfunktion und ihre gespeicherten Ergebnisse bleiben unverändert.
+- Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.278** aktualisiert.
+
+## V1.277
+- Auf der Seite **„Nikolausturnier 2026“** den eingebetteten Spielplan sowie die Live-Ergebnisanzeige inklusive automatischer myTMAN-Abfrage entfernt.
+- Die beiden Mannschaften mit ihren Spielern und Positionsangaben bleiben weiterhin auf der Seite sichtbar.
+- Der direkte Link **„Turnierplan auf myTMAN öffnen“** bleibt erhalten.
+- Die Hallenturnier-Übersicht nennt jetzt Mannschaften mit Spielern und den extern verlinkten Turnierplan.
+- Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.277** aktualisiert.
+
 ## V1.276
 - Spielhistorie ergänzt: Beim Nikolausturnier am **06.12.2026** belegte SpVgg Erdweg U11 (I) den **2. Platz** und U11 (II) den **3. Platz**.
 - Der Spielername **Maxim** wird in der App ab sofort als **Maksim** angezeigt. Die bisherige Schreibweise aus der Excel-Datei bleibt als Import-Alias kompatibel.
