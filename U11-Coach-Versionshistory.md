@@ -1,3 +1,8 @@
+## V1.279
+- Die Startseiten-Kachel **„Timer & Stoppuhr“** wurde vollständig entfernt.
+- Die Timer- und Stoppuhr-Funktion ist über die Startseite nicht mehr erreichbar; andere Startseiten-Kacheln und Funktionen bleiben unverändert.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.279** synchronisiert.
+
 ## V1.278
 - Der Rechner **„Spielerkader für die drei Hallenturniere zusammenstellen“** ist in der Hallenturnier-Übersicht zunächst ausgeblendet.
 - Über die Schaltfläche **„Spielerkader-Rechner anzeigen“** kann der Rechner eingeblendet und anschließend wieder ausgeblendet werden.
