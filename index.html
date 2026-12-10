@@ -675,7 +675,6 @@
   @media(max-width:700px){
     .start-menu-buttons{grid-template-columns:1fr;}
     #startHallTournamentsBtn{order:7;}
-    #startTimerBtn{order:8;}
   }
 
   .warmup-exercise-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;background:#fff;}
@@ -1146,10 +1145,6 @@ color:#fff;
       <button type="button" class="start-choice" id="startReturnRoundPlanningBtn">
         <strong>Planung Rückrunde</strong>
         <span>Einladungen für 9 Spieltage planen</span>
-      </button>
-      <button type="button" class="start-choice" id="startTimerBtn">
-        <strong>Timer &amp; Stoppuhr</strong>
-        <span>Countdown und Stoppuhr</span>
       </button>
       
       
@@ -4223,7 +4218,6 @@ function pickRandomTraining(list, unit){
   const trainingGroupsBtn = document.getElementById("trainingGroupsBtn");
   const trainingStrengthGroupsBtn = document.getElementById("trainingStrengthGroupsBtn");
   const startLigaBtn = document.getElementById("startLigaBtn");
-  const startTimerBtn = document.getElementById("startTimerBtn");
 
   const startMatchHistoryBtn = document.getElementById("startMatchHistoryBtn");
   const startRosterBtn = document.getElementById("startRosterBtn");
@@ -4590,7 +4584,6 @@ function renderMode(mode, options = {}){
   startLigaBtn.addEventListener("click", () => showMode("liga"));
   startRosterBtn.addEventListener("click", () => showMode("playerRoster"));
   startInjuriesBtn.addEventListener("click", () => showMode("injuries"));
-  startTimerBtn.addEventListener("click", () => showMode("timer"));
   startMatchHistoryBtn.addEventListener("click", () => showMode("matchHistory"));
   document.getElementById("startHallTournamentsBtn").addEventListener("click", () => showMode("hallTournamentHub"));
   document.getElementById("startReturnRoundPlanningBtn").addEventListener("click", () => showMode("returnRoundPlanning"));
@@ -6949,7 +6942,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.278";
+  const APP_VERSION = "1.279";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7109,6 +7102,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.278</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.279</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
