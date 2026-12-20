@@ -4597,7 +4597,6 @@ function renderMode(mode, options = {}){
   // Rückrundenplanung: 9 Spieltage mit gleichmäßiger, leistungsorientierter Rotation.
   const RETURN_ROUND_ALWAYS_PLAYERS = ["Bastian", "Lucas Stegmair", "Maximilian Rohbeck"];
   const RETURN_ROUND_SEVEN_GAME_PLAYERS = ["Frederik", "Emin", "Lukas Bühling", "Ludwig"];
-  const RETURN_ROUND_EXTRA_PRIORITY_PLAYERS = ["Lukas Kreitmair", "Daniel"];
   const RETURN_ROUND_EXCLUDED_PLAYERS = ["Ali", "Tamino", "Maxim"];
   const RETURN_ROUND_DAYS = 9;
   const RETURN_ROUND_SQUAD_SIZE = 9;
@@ -4650,8 +4649,7 @@ function renderMode(mode, options = {}){
     // Alle übrigen Plätze werden gleichmäßig verteilt; bei Restplätzen erhalten
     // die stärkeren Spieler zuerst eine zusätzliche Einladung (z. B. 5/5/4/4/4/4).
     let extras=remainingSlots-rotating.length*2;
-    const extraPriority=new Set(RETURN_ROUND_EXTRA_PRIORITY_PLAYERS);
-    const rankedRotating=rotating.slice().sort((a,b)=>(Number(extraPriority.has(b))-Number(extraPriority.has(a)))||quality[b]-quality[a]||displayName(a).localeCompare(displayName(b),"de"));
+    const rankedRotating=rotating.slice().sort((a,b)=>quality[b]-quality[a]||displayName(a).localeCompare(displayName(b),"de"));
     while(extras>0&&rankedRotating.length){
       for(const player of rankedRotating){
         if(extras<=0)break;
@@ -6942,7 +6940,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.279";
+  const APP_VERSION = "1.280";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7102,6 +7100,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.279</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.280</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>

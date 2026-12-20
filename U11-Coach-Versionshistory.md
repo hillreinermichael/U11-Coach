@@ -1,3 +1,8 @@
+## V1.280
+- In der Rückrundenplanung die Sonderpriorität für Lukas Kreitmair und Daniel entfernt.
+- Zusätzliche Einladungen richten sich nach den Spielerwerten; bei Gleichstand entscheidet die alphabetische Reihenfolge.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.280** synchronisiert.
+
 ## V1.279
 - Die Startseiten-Kachel **„Timer & Stoppuhr“** wurde vollständig entfernt.
 - Die Timer- und Stoppuhr-Funktion ist über die Startseite nicht mehr erreichbar; andere Startseiten-Kacheln und Funktionen bleiben unverändert.
