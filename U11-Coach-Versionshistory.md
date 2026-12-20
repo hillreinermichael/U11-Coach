@@ -1,3 +1,8 @@
+## V1.282
+- Im Teilnehmerkader des Hallenturniers Egenburg Maximilian M. aufgenommen.
+- Maximilian R. ist dort durchgestrichen als nicht teilnehmend markiert; der aktive Kader bleibt bei 9 Spielern.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.282** synchronisiert.
+
 ## V1.281
 - Rückrundenplanung gleicht die Spielstärke der Teams über die Spieltage möglichst aus.
 - Der Stärkeausgleich erhält alle bisherigen Einladungszahlen, Ausschlüsse, festen Spieler und Kadergrößen.

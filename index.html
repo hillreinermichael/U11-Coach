@@ -642,6 +642,7 @@
   .hall-tournament-roster{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;}
   .hall-tournament-roster li{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#fafafa;font-size:13px;font-weight:800;color:var(--erdweg-black);}
   .hall-tournament-roster li::before{content:attr(data-number) ".";color:var(--erdweg-red-dark);font-weight:900;min-width:17px;}
+  .hall-tournament-roster-excluded{margin:9px 0 0;color:var(--ink-soft);font-size:12px;font-weight:700;}
   @media(max-width:520px){.hall-tournament-roster{grid-template-columns:1fr;}}
   .hall-hub-event strong{display:block;font-size:13px;color:var(--erdweg-black);}
   .hall-hub-event span{display:block;margin-top:4px;font-size:11px;color:var(--ink-soft);line-height:1.4;}
@@ -1663,7 +1664,7 @@ color:#fff;
         <h3>Spielerkader</h3>
         <ol class="hall-tournament-roster">
               <li data-number="1">Bastian</li>
-              <li data-number="2">Maximilian R.</li>
+              <li data-number="2">Maximilian M.</li>
               <li data-number="3">Lucas S.</li>
               <li data-number="4">Maksim</li>
               <li data-number="5">Lukas B.</li>
@@ -1672,6 +1673,7 @@ color:#fff;
               <li data-number="8">Ludwig</li>
               <li data-number="9">Emin</li>
         </ol>
+        <p class="hall-tournament-roster-excluded">Nicht dabei: <s>Maximilian R.</s></p>
       </section>
     </div>
   </div>
@@ -6982,7 +6984,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.281";
+  const APP_VERSION = "1.282";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7142,6 +7144,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.281</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.282</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
