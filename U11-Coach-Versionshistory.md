@@ -1,3 +1,8 @@
+## V1.281
+- Rückrundenplanung gleicht die Spielstärke der Teams über die Spieltage möglichst aus.
+- Der Stärkeausgleich erhält alle bisherigen Einladungszahlen, Ausschlüsse, festen Spieler und Kadergrößen.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.281** synchronisiert.
+
 ## V1.280
 - In der Rückrundenplanung die Sonderpriorität für Lukas Kreitmair und Daniel entfernt.
 - Zusätzliche Einladungen richten sich nach den Spielerwerten; bei Gleichstand entscheidet die alphabetische Reihenfolge.

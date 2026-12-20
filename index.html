@@ -4679,6 +4679,48 @@ function renderMode(mode, options = {}){
     if(Object.values(remaining).some(n=>n!==0)){
       status.textContent="Die Einladungen konnten nicht exakt verteilt werden. Bitte erneut würfeln.";return;
     }
+    // Teamstärke über alle Spieltage ausgleichen, ohne Einladungszahlen,
+    // Dauerspieler oder Kadergrößen zu verändern. Zulässige Spielertausche
+    // zwischen zwei Spieltagen halten die individuellen Zielzahlen exakt ein.
+    const fixedSet=new Set(fixed);
+    const dayStrength=days.map(day=>day.players.reduce((sum,p)=>sum+(fixedSet.has(p)?0:(quality[p]||0)),0));
+    const averageStrength=dayStrength.reduce((sum,value)=>sum+value,0)/RETURN_ROUND_DAYS;
+    const strengthScore=values=>values.reduce((sum,value)=>sum+(value-averageStrength)**2,0);
+    let currentScore=strengthScore(dayStrength);
+    let bestScore=currentScore;
+    let bestAssignments=days.map(day=>day.players.slice());
+    const balanceIterations=10000;
+    const maxQuality=Math.max(1,...Object.values(quality));
+    for(let step=0;step<balanceIterations;step++){
+      const dayA=Math.floor(Math.random()*RETURN_ROUND_DAYS);
+      let dayB=Math.floor(Math.random()*(RETURN_ROUND_DAYS-1));
+      if(dayB>=dayA)dayB++;
+      const movableA=days[dayA].players.filter(p=>!fixedSet.has(p));
+      const movableB=days[dayB].players.filter(p=>!fixedSet.has(p));
+      if(!movableA.length||!movableB.length)continue;
+      const playerA=movableA[Math.floor(Math.random()*movableA.length)];
+      const playerB=movableB[Math.floor(Math.random()*movableB.length)];
+      if(playerA===playerB||days[dayA].players.includes(playerB)||days[dayB].players.includes(playerA))continue;
+      const qualityA=quality[playerA]||0;
+      const qualityB=quality[playerB]||0;
+      const nextA=dayStrength[dayA]-qualityA+qualityB;
+      const nextB=dayStrength[dayB]-qualityB+qualityA;
+      const delta=(nextA-averageStrength)**2+(nextB-averageStrength)**2
+        -(dayStrength[dayA]-averageStrength)**2-(dayStrength[dayB]-averageStrength)**2;
+      const temperature=20+maxQuality*maxQuality*0.12*(1-step/balanceIterations);
+      if(delta<=0||Math.random()<Math.exp(-delta/temperature)){
+        days[dayA].players[days[dayA].players.indexOf(playerA)]=playerB;
+        days[dayB].players[days[dayB].players.indexOf(playerB)]=playerA;
+        dayStrength[dayA]=nextA;
+        dayStrength[dayB]=nextB;
+        currentScore+=delta;
+        if(currentScore<bestScore){
+          bestScore=currentScore;
+          bestAssignments=days.map(day=>day.players.slice());
+        }
+      }
+    }
+    days.forEach((day,i)=>day.players=bestAssignments[i]);
     const summaryPlayers=[...new Set([...squadPlayers,...RETURN_ROUND_EXCLUDED_PLAYERS])];
     const counts=Object.fromEntries(summaryPlayers.map(p=>[p,0]));
     days.forEach(day=>day.players.forEach(p=>counts[p]=(counts[p]||0)+1));
@@ -6940,7 +6982,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.280";
+  const APP_VERSION = "1.281";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7100,6 +7142,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.280</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.281</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
