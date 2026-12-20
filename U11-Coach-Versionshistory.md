@@ -1,3 +1,8 @@
+## V1.284
+- Die Tabelle **„Spielerwerte“** ist absteigend nach dem jeweils höchsten Wert aus Abwehr, Mittelfeld und Sturm sortiert.
+- Bei gleichem Höchstwert wird alphabetisch sortiert.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.284** synchronisiert.
+
 ## V1.283
 - Neue Startseiten-Kachel **„Spielerwerte“** mit Übersicht aller Spieler und der Excel-Werte für Abwehr, Mittelfeld und Sturm ergänzt.
 - Werte werden dynamisch aus der aktuellen Excel-Datei geladen.

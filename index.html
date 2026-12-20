@@ -4305,13 +4305,14 @@ function pickRandomTraining(list, unit){
       content.textContent="Die Spielerwerte konnten nicht aus der Excel-Datei geladen werden. Bitte Verbindung prüfen und die Seite neu laden.";
       return;
     }
-    const names=Object.keys(PLAYER_DISPLAY_NAMES||{}).filter(name=>PLAYERS[name])
-      .sort((a,b)=>displayName(a).localeCompare(displayName(b),"de"));
-    if(!names.length){content.textContent="In der Excel-Datei wurden keine Spielerwerte gefunden.";return;}
     const value=(player,key)=>{
       const raw=PLAYERS[player]?.ratings?.[key];
       return raw!==null&&raw!==undefined&&Number.isFinite(Number(raw))?Number(raw):"–";
     };
+    const strongestValue=player=>Math.max(...["AB","MF","ST"].map(key=>Number(value(player,key))||0));
+    const names=Object.keys(PLAYER_DISPLAY_NAMES||{}).filter(name=>PLAYERS[name])
+      .sort((a,b)=>strongestValue(b)-strongestValue(a)||displayName(a).localeCompare(displayName(b),"de"));
+    if(!names.length){content.textContent="In der Excel-Datei wurden keine Spielerwerte gefunden.";return;}
     content.innerHTML=`<div class="player-values-table-wrap">
       <table class="player-values-table">
         <thead><tr><th scope="col">Spieler</th><th scope="col">Abwehr</th><th scope="col">Mittelfeld</th><th scope="col">Sturm</th></tr></thead>
@@ -7038,7 +7039,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.283";
+  const APP_VERSION = "1.284";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7198,6 +7199,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.283</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.284</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
