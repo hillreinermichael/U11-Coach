@@ -1,3 +1,8 @@
+## V1.285
+- In der Tabelle **„Spielerwerte“** den Wert **Torwart** als vierte Wertespalte ergänzt.
+- Die Sortierung berücksichtigt jetzt den höchsten Wert aus Torwart, Abwehr, Mittelfeld und Sturm.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.285** synchronisiert.
+
 ## V1.284
 - Die Tabelle **„Spielerwerte“** ist absteigend nach dem jeweils höchsten Wert aus Abwehr, Mittelfeld und Sturm sortiert.
 - Bei gleichem Höchstwert wird alphabetisch sortiert.
