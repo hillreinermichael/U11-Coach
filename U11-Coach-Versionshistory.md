@@ -1,3 +1,8 @@
+## V1.283
+- Neue Startseiten-Kachel **„Spielerwerte“** mit Übersicht aller Spieler und der Excel-Werte für Abwehr, Mittelfeld und Sturm ergänzt.
+- Werte werden dynamisch aus der aktuellen Excel-Datei geladen.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.283** synchronisiert.
+
 ## V1.282
 - Im Teilnehmerkader des Hallenturniers Egenburg Maximilian M. aufgenommen.
 - Maximilian R. ist dort durchgestrichen als nicht teilnehmend markiert; der aktive Kader bleibt bei 9 Spielern.

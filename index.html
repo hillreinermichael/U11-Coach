@@ -642,6 +642,16 @@
   .hall-tournament-roster{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;}
   .hall-tournament-roster li{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#fafafa;font-size:13px;font-weight:800;color:var(--erdweg-black);}
   .hall-tournament-roster li::before{content:attr(data-number) ".";color:var(--erdweg-red-dark);font-weight:900;min-width:17px;}
+  .player-values-content{margin-top:14px;}
+  .player-values-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;}
+  .player-values-table{width:100%;border-collapse:collapse;font-size:14px;}
+  .player-values-table th,.player-values-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center;}
+  .player-values-table thead th{background:#f7f7f7;color:var(--erdweg-black);font-weight:900;}
+  .player-values-table th:first-child{text-align:left;}
+  .player-values-table tbody th{font-weight:800;}
+  .player-values-table tbody tr:last-child th,.player-values-table tbody tr:last-child td{border-bottom:0;}
+  .player-values-table tbody tr:nth-child(even){background:#fafafa;}
+
   .hall-tournament-roster-excluded{margin:9px 0 0;color:var(--ink-soft);font-size:12px;font-weight:700;}
   @media(max-width:520px){.hall-tournament-roster{grid-template-columns:1fr;}}
   .hall-hub-event strong{display:block;font-size:13px;color:var(--erdweg-black);}
@@ -1131,6 +1141,10 @@ color:#fff;
         <strong>Spielerkader</strong>
         <span>10 Spieler im Kader und 6 Ersatzspieler</span>
       </button>
+      <button type="button" class="start-choice" id="startPlayerValuesBtn">
+        <strong>Spielerwerte</strong>
+        <span>Abwehr, Mittelfeld und Sturm</span>
+      </button>
       <button type="button" class="start-choice" id="startInjuriesBtn">
         <strong>Verletzungen</strong>
         <span>Verletzungen, Vorerkrankungen und Erste-Hilfe-Hinweise</span>
@@ -1381,6 +1395,15 @@ color:#fff;
       </div>
     </div>
   </div>
+  <div id="playerValuesMode" class="mode-section" style="display:none;">
+    <button type="button" class="mode-back" data-back="start">← Auswahl</button>
+    <div class="card">
+      <h2>Spielerwerte</h2>
+      <div class="start-menu-sub">Spielerwerte aus Excel · Abwehr, Mittelfeld und Sturm</div>
+      <div id="playerValuesContent" class="player-values-content" aria-live="polite">Spielerwerte werden aus der Excel-Datei geladen …</div>
+    </div>
+  </div>
+
   <div id="injuriesMode" class="mode-section" style="display:none;">
     <button type="button" class="mode-back" data-back="start">← Auswahl</button>
     <div class="card">
@@ -2499,6 +2522,7 @@ async function loadPlayersFromExcel(){
     window.u11PriorityFromExcel = Boolean(prioritySheetName);
 
     if(typeof renderPlayerRoster === "function") renderPlayerRoster();
+    if(typeof renderPlayerValues === "function") renderPlayerValues();
     if(typeof renderRoster === "function") renderRoster();
     if(typeof renderStrengthGroupPlayerSelection === "function") renderStrengthGroupPlayerSelection();
     if(typeof renderTeamPlayerSelection === "function") renderTeamPlayerSelection();
@@ -2513,6 +2537,7 @@ async function loadPlayersFromExcel(){
     window.u11PlayersFromExcel = 0;
     window.u11PriorityFromExcel = false;
     if(typeof renderPlayerRoster === "function") renderPlayerRoster();
+    if(typeof renderPlayerValues === "function") renderPlayerValues();
     if(typeof renderNikolausPlayerPositions === "function") renderNikolausPlayerPositions();
     if(typeof refreshHallTournamentDrawReadiness === "function") refreshHallTournamentDrawReadiness();
     if(typeof refreshReturnRoundReadiness === "function") refreshReturnRoundReadiness();
@@ -4269,6 +4294,32 @@ function pickRandomTraining(list, unit){
     </div>`;
   }
 
+  function renderPlayerValues(){
+    const content=document.getElementById("playerValuesContent");
+    if(!content)return;
+    if(typeof window.u11PlayersFromExcel!=="number"){
+      content.textContent="Spielerwerte werden aus der Excel-Datei geladen …";
+      return;
+    }
+    if(window.u11PlayersFromExcel<=0){
+      content.textContent="Die Spielerwerte konnten nicht aus der Excel-Datei geladen werden. Bitte Verbindung prüfen und die Seite neu laden.";
+      return;
+    }
+    const names=Object.keys(PLAYER_DISPLAY_NAMES||{}).filter(name=>PLAYERS[name])
+      .sort((a,b)=>displayName(a).localeCompare(displayName(b),"de"));
+    if(!names.length){content.textContent="In der Excel-Datei wurden keine Spielerwerte gefunden.";return;}
+    const value=(player,key)=>{
+      const raw=PLAYERS[player]?.ratings?.[key];
+      return raw!==null&&raw!==undefined&&Number.isFinite(Number(raw))?Number(raw):"–";
+    };
+    content.innerHTML=`<div class="player-values-table-wrap">
+      <table class="player-values-table">
+        <thead><tr><th scope="col">Spieler</th><th scope="col">Abwehr</th><th scope="col">Mittelfeld</th><th scope="col">Sturm</th></tr></thead>
+        <tbody>${names.map(name=>`<tr><th scope="row">${returnRoundEscape(displayName(name))}</th><td>${value(name,"AB")}</td><td>${value(name,"MF")}</td><td>${value(name,"ST")}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+  }
+
   function renderPlayerRoster(){
     const list=document.getElementById("playerRosterList");
     const bench=document.getElementById("playerRosterBenchList");
@@ -4399,6 +4450,8 @@ function renderMode(mode, options = {}){
       refreshNikolausPositionPriorities();
     }
     playerRosterMode.style.display = mode === "playerRoster" ? "block" : "none";
+    document.getElementById("playerValuesMode").style.display = mode === "playerValues" ? "block" : "none";
+    if(mode === "playerValues") renderPlayerValues();
     injuriesMode.style.display = mode === "injuries" ? "block" : "none";
     checklistMode.style.display = mode === "checklist" ? "block" : "none";
     teamsMode.style.display = mode === "teams" ? "block" : "none";
@@ -4451,7 +4504,7 @@ function renderMode(mode, options = {}){
     "startMenu", "trainingHub", "matchdayHub", "checklist", "lineup",
     "training", "teams", "trainingStrengthGroups", "timer", "matchHistory", "hallTournamentHub", "returnRoundPlanning", "nikolausTournament",
     "hallTournamentEgenburg", "hallTournamentSulzemoos", "hallTournamentAmperland",
-    "playerRoster", "injuries", "autoSubstitutionPlan", "liga"
+    "playerRoster", "playerValues", "injuries", "autoSubstitutionPlan", "liga"
   ]);
   let currentAppMode = "startMenu";
 
@@ -4585,6 +4638,7 @@ function renderMode(mode, options = {}){
   trainingStrengthGroupsBtn.addEventListener("click", () => showMode("trainingStrengthGroups"));
   startLigaBtn.addEventListener("click", () => showMode("liga"));
   startRosterBtn.addEventListener("click", () => showMode("playerRoster"));
+  document.getElementById("startPlayerValuesBtn").addEventListener("click", () => showMode("playerValues"));
   startInjuriesBtn.addEventListener("click", () => showMode("injuries"));
   startMatchHistoryBtn.addEventListener("click", () => showMode("matchHistory"));
   document.getElementById("startHallTournamentsBtn").addEventListener("click", () => showMode("hallTournamentHub"));
@@ -6984,7 +7038,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.282";
+  const APP_VERSION = "1.283";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -7144,6 +7198,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.282</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.283</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
