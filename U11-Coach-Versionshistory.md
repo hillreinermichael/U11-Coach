@@ -1,3 +1,8 @@
+## V1.286
+- Den Schalter **„Spielerkader-Rechner anzeigen“**, den Hallenturnier-Rechner und seine Auslosungslogik entfernt.
+- Die fest eingetragenen Kaderseiten für Egenburg, Sulzemoos und Amperland bleiben erhalten.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.286** synchronisiert.
+
 ## V1.285
 - In der Tabelle **„Spielerwerte“** den Wert **Torwart** als vierte Wertespalte ergänzt.
 - Die Sortierung berücksichtigt jetzt den höchsten Wert aus Torwart, Abwehr, Mittelfeld und Sturm.
