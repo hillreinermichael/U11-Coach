@@ -1,3 +1,7 @@
+## V1.287
+- Die Spielerwerte-Seite wird beim Zurückkehren zur Startübersicht ausgeblendet.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.287** synchronisiert.
+
 ## V1.286
 - Den Schalter **„Spielerkader-Rechner anzeigen“**, den Hallenturnier-Rechner und seine Auslosungslogik entfernt.
 - Die fest eingetragenen Kaderseiten für Egenburg, Sulzemoos und Amperland bleiben erhalten.
