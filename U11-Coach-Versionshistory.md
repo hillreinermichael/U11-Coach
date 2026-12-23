@@ -1,3 +1,8 @@
+## V1.293
+- Die Hallenturnier-Kacheln chronologisch sortiert: Nikolausturnier 2026, danach die Turniere von Januar bis Februar 2027.
+- Jahreszahlen zu den Turnierterminen ergänzt.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.293** synchronisiert.
+
 ## V1.292
 - Datum und Startzeit für Dachau Hallenmasters, Egenburg, Sulzemoos und Amperland in der Übersicht und auf den Kaderseiten ergänzt.
 - Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.292** synchronisiert.
