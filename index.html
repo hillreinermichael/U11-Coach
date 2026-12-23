@@ -651,7 +651,7 @@
   .player-values-table tbody th{font-weight:800;}
   .player-values-table tbody tr:last-child th,.player-values-table tbody tr:last-child td{border-bottom:0;}
   .player-values-table tbody tr:nth-child(even){background:#fafafa;}
-  .player-values-table td.player-values-best{background:#e8f5e9;color:#155724;font-weight:900;}
+  .player-values-table td.player-values-best{font-weight:900;}
 
   .hall-tournament-roster-excluded{margin:9px 0 0;color:var(--ink-soft);font-size:12px;font-weight:700;}
   @media(max-width:520px){.hall-tournament-roster{grid-template-columns:1fr;}}
@@ -4301,8 +4301,13 @@ function pickRandomTraining(list, unit){
     if(!names.length){content.textContent="In der Excel-Datei wurden keine Spielerwerte gefunden.";return;}
     const valueCell=(name,key)=>{
       const rating=value(name,key);
-      const isBest=rating!=="–"&&Number(rating)===strongestValue(name);
-      return '<td'+(isBest?' class="player-values-best"':'')+'>'+rating+'</td>';
+      if(rating==="–")return "<td>–</td>";
+      const intensity=Math.min(10,Math.max(0,Number(rating)))/10;
+      const start=[252,232,233],end=[227,30,36];
+      const rgb=start.map((channel,index)=>Math.round(channel+(end[index]-channel)*intensity));
+      const isBest=Number(rating)===strongestValue(name);
+      const textColor=intensity>=0.8?"#ffffff":"#7f1d1d";
+      return '<td'+(isBest?' class="player-values-best"':'')+' style="background-color:rgb('+rgb.join(",")+");color:"+textColor+'">'+rating+'</td>';
     };
     content.innerHTML=`<div class="player-values-table-wrap">
       <table class="player-values-table">
@@ -6736,7 +6741,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.289";
+  const APP_VERSION = "1.290";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -6896,6 +6901,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.289</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.290</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
