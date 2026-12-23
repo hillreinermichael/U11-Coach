@@ -1,3 +1,8 @@
+## V1.289
+- In der Spielerwerte-Tabelle wird der höchste Wert jedes Spielers farblich hervorgehoben und fett dargestellt.
+- Bei Gleichstand werden alle höchsten Werte markiert.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.289** synchronisiert.
+
 ## V1.288
 - Beim Öffnen der Seite **„Spielerwerte“** werden die Spielerdaten erneut aus der aktuellen Excel-Datei geladen.
 - Während der Aktualisierung zeigt die Seite einen Ladehinweis; danach erscheinen die frischen Werte.
