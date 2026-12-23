@@ -1,3 +1,8 @@
+## V1.290
+- Die Werte in der Spielerwerte-Tabelle erhalten passend zur Zahl abgestufte rote Hintergründe: höhere Werte erscheinen kräftiger rot.
+- Der jeweils beste Wert bleibt zusätzlich fett markiert.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.290** synchronisiert.
+
 ## V1.289
 - In der Spielerwerte-Tabelle wird der höchste Wert jedes Spielers farblich hervorgehoben und fett dargestellt.
 - Bei Gleichstand werden alle höchsten Werte markiert.
