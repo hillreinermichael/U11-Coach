@@ -1196,6 +1196,9 @@ color:#fff;
           <button type="button" class="hall-hub-event hall-hub-event-button" id="hallHubAmperlandBtn">
             <strong>Hallenturnier Amperland</strong><span>9 Spieler · Spielerkader anzeigen</span>
           </button>
+          <button type="button" class="hall-hub-event hall-hub-event-button" id="hallHubDachauBtn">
+            <strong>Dachau Hallenmasters</strong><span>9 Spieler · Spielerkader anzeigen</span>
+          </button>
         </div>
       </div>
 
@@ -1720,6 +1723,28 @@ color:#fff;
               <li data-number="7">Daniel</li>
               <li data-number="8">Noah</li>
               <li data-number="9">Frederik</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <div id="hallTournamentDachauMode" class="mode-section" style="display:none;">
+    <button type="button" class="mode-back" data-back="hallTournamentHub">← Hallenturniere</button>
+    <div class="card">
+      <h2>Dachau Hallenmasters</h2>
+      <div class="start-menu-sub">Teilnehmerkader der SpVgg Erdweg U11 · 9 Spieler</div>
+      <section class="hall-tournament-roster-card" aria-label="Spielerkader Dachau Hallenmasters">
+        <h3>Spielerkader</h3>
+        <ol class="hall-tournament-roster">
+          <li data-number="1">Bastian</li>
+          <li data-number="2">Emin</li>
+          <li data-number="3">Frederik</li>
+          <li data-number="4">Lucas S.</li>
+          <li data-number="5">Ludwig</li>
+          <li data-number="6">Lukas B.</li>
+          <li data-number="7">Maximilian M.</li>
+          <li data-number="8">Maximilian R.</li>
+          <li data-number="9">Lukas K.</li>
         </ol>
       </section>
     </div>
@@ -4442,6 +4467,7 @@ function renderMode(mode, options = {}){
     document.getElementById("hallTournamentEgenburgMode").style.display = mode === "hallTournamentEgenburg" ? "block" : "none";
     document.getElementById("hallTournamentSulzemoosMode").style.display = mode === "hallTournamentSulzemoos" ? "block" : "none";
     document.getElementById("hallTournamentAmperlandMode").style.display = mode === "hallTournamentAmperland" ? "block" : "none";
+    document.getElementById("hallTournamentDachauMode").style.display = mode === "hallTournamentDachau" ? "block" : "none";
     if(mode === "nikolausTournament"){
       renderNikolausPlayerPositions();
       refreshNikolausPositionPriorities();
@@ -4484,6 +4510,7 @@ function renderMode(mode, options = {}){
     document.getElementById("hallTournamentEgenburgMode").style.display = "none";
     document.getElementById("hallTournamentSulzemoosMode").style.display = "none";
     document.getElementById("hallTournamentAmperlandMode").style.display = "none";
+    document.getElementById("hallTournamentDachauMode").style.display = "none";
     playerRosterMode.style.display = "none";
     document.getElementById("playerValuesMode").style.display = "none";
     injuriesMode.style.display = "none";
@@ -4502,6 +4529,7 @@ function renderMode(mode, options = {}){
     "startMenu", "trainingHub", "matchdayHub", "checklist", "lineup",
     "training", "teams", "trainingStrengthGroups", "timer", "matchHistory", "hallTournamentHub", "returnRoundPlanning", "nikolausTournament",
     "hallTournamentEgenburg", "hallTournamentSulzemoos", "hallTournamentAmperland",
+    "hallTournamentDachau",
     "playerRoster", "playerValues", "injuries", "autoSubstitutionPlan", "liga"
   ]);
   let currentAppMode = "startMenu";
@@ -4645,6 +4673,7 @@ function renderMode(mode, options = {}){
   document.getElementById("hallHubEgenburgBtn").addEventListener("click", () => showMode("hallTournamentEgenburg"));
   document.getElementById("hallHubSulzemoosBtn").addEventListener("click", () => showMode("hallTournamentSulzemoos"));
   document.getElementById("hallHubAmperlandBtn").addEventListener("click", () => showMode("hallTournamentAmperland"));
+  document.getElementById("hallHubDachauBtn").addEventListener("click", () => showMode("hallTournamentDachau"));
 
   // Kaderverteilung für die drei Hallenturniere. Die drei gesetzten Spieler
   // kommen in jedem Turnier vor; alle übrigen aktiven Kaderspieler mindestens einmal.
@@ -6741,7 +6770,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.290";
+  const APP_VERSION = "1.291";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -6901,6 +6930,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.290</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.291</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
