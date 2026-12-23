@@ -1,3 +1,7 @@
+## V1.292
+- Datum und Startzeit für Dachau Hallenmasters, Egenburg, Sulzemoos und Amperland in der Übersicht und auf den Kaderseiten ergänzt.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.292** synchronisiert.
+
 ## V1.291
 - In der Hallenturnier-Übersicht die Kachel **„Dachau Hallenmasters“** ergänzt.
 - Eigene Turnierseite mit dem festgelegten Neun-Spieler-Kader hinzugefügt.
