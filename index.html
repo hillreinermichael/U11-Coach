@@ -2225,6 +2225,8 @@ function playerIsInSquad(name){
 }
 
 async function loadPlayersFromExcel(){
+  window.u11PlayerValuesReloading = true;
+  if(typeof renderPlayerValues === "function") renderPlayerValues();
   try{
     if(typeof XLSX === "undefined") throw new Error("Excel-Parser nicht geladen");
     // Externe Excel-Datei nicht unbegrenzt laden lassen.
@@ -2499,6 +2501,7 @@ async function loadPlayersFromExcel(){
 
     window.u11PlayersFromExcel = Object.keys(updated).length;
     window.u11PriorityFromExcel = Boolean(prioritySheetName);
+    window.u11PlayerValuesReloading = false;
 
     if(typeof renderPlayerRoster === "function") renderPlayerRoster();
     if(typeof renderPlayerValues === "function") renderPlayerValues();
@@ -2514,6 +2517,7 @@ async function loadPlayersFromExcel(){
     window.u11SquadStatusFromExcel = false;
     window.u11PlayersFromExcel = 0;
     window.u11PriorityFromExcel = false;
+    window.u11PlayerValuesReloading = false;
     if(typeof renderPlayerRoster === "function") renderPlayerRoster();
     if(typeof renderPlayerValues === "function") renderPlayerValues();
     if(typeof renderNikolausPlayerPositions === "function") renderNikolausPlayerPositions();
@@ -4274,6 +4278,10 @@ function pickRandomTraining(list, unit){
   function renderPlayerValues(){
     const content=document.getElementById("playerValuesContent");
     if(!content)return;
+    if(window.u11PlayerValuesReloading){
+      content.textContent="Spielerwerte werden aus der Excel-Datei aktualisiert …";
+      return;
+    }
     if(typeof window.u11PlayersFromExcel!=="number"){
       content.textContent="Spielerwerte werden aus der Excel-Datei geladen …";
       return;
@@ -4429,7 +4437,7 @@ function renderMode(mode, options = {}){
     }
     playerRosterMode.style.display = mode === "playerRoster" ? "block" : "none";
     document.getElementById("playerValuesMode").style.display = mode === "playerValues" ? "block" : "none";
-    if(mode === "playerValues") renderPlayerValues();
+    if(mode === "playerValues") loadPlayersFromExcel();
     injuriesMode.style.display = mode === "injuries" ? "block" : "none";
     checklistMode.style.display = mode === "checklist" ? "block" : "none";
     teamsMode.style.display = mode === "teams" ? "block" : "none";
@@ -6722,7 +6730,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.287";
+  const APP_VERSION = "1.288";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -6882,6 +6890,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.287</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.288</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
