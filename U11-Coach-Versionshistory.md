@@ -1,3 +1,8 @@
+## V1.291
+- In der Hallenturnier-Übersicht die Kachel **„Dachau Hallenmasters“** ergänzt.
+- Eigene Turnierseite mit dem festgelegten Neun-Spieler-Kader hinzugefügt.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.291** synchronisiert.
+
 ## V1.290
 - Die Werte in der Spielerwerte-Tabelle erhalten passend zur Zahl abgestufte rote Hintergründe: höhere Werte erscheinen kräftiger rot.
 - Der jeweils beste Wert bleibt zusätzlich fett markiert.
