@@ -1,3 +1,7 @@
+## V1.294
+- Datum der Dachau Hallenmasters in der Hallenturnier-Übersicht und auf der Turnierseite auf **16.01.2027** korrigiert.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.294** synchronisiert.
+
 ## V1.293
 - Die Hallenturnier-Kacheln chronologisch sortiert: Nikolausturnier 2026, danach die Turniere von Januar bis Februar 2027.
 - Jahreszahlen zu den Turnierterminen ergänzt.
