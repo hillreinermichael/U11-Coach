@@ -1,4 +1,4 @@
-const CACHE_NAME = "u11-coach-v1.287";
+const CACHE_NAME = "u11-coach-v1.288";
 const APP_SHELL = [
   "./",
   "./index.html",
