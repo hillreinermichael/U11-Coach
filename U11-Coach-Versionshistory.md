@@ -1,3 +1,8 @@
+## V1.288
+- Beim Öffnen der Seite **„Spielerwerte“** werden die Spielerdaten erneut aus der aktuellen Excel-Datei geladen.
+- Während der Aktualisierung zeigt die Seite einen Ladehinweis; danach erscheinen die frischen Werte.
+- Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.288** synchronisiert.
+
 ## V1.287
 - Die Spielerwerte-Seite wird beim Zurückkehren zur Startübersicht ausgeblendet.
 - Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.287** synchronisiert.
