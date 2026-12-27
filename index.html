@@ -1855,7 +1855,7 @@ color:#fff;
       </div>
 
       <div class="tpd-plan-actions">
-        <div class="tpd-plan-hint">Aktuell sind eine Übung für die Aktivierung und eine Spielform für Spielphase 1 hinterlegt. Zwischenblock und Spielphase 2 bleiben vorerst frei und können später ergänzt werden.</div>
+        <div class="tpd-plan-hint">Für die Aktivierung stehen eine Passübung und der Parcours als Viereck zur Auswahl. Für Spielphase 1 ist eine Spielform hinterlegt; Zwischenblock und Spielphase 2 können später ergänzt werden.</div>
       </div>
 
       <div id="tpdStageCards" class="tpd-stage-grid" aria-live="polite"></div>
@@ -4089,8 +4089,22 @@ function pickRandomTraining(list, unit){
   const TPD_TRAINING_STAGES = [
     {
       id: 1, title: "Aktivierung", duration: "15 Min.",
-      purpose: "Mit Ball und vielen Wiederholungen in Bewegung kommen.",
+      purpose: "Mit koordinativen Übungen und vielen Wiederholungen in Bewegung kommen.",
       activities: [
+        {
+          id: "parcours-viereck", name: "Parcours als Viereck",
+          goal: "Koordination, Beweglichkeit, Sprungkraft und Schnelligkeit in einem abwechslungsreichen Bewegungsablauf trainieren.",
+          setup: "Den Parcours als Viereck aufbauen. An den vier Seiten jeweils eine Aufgabe einrichten: 5 Hürden, 5 Slalomstangen, 5 Hütchen für seitliches Laufen und eine kurze Sprintstrecke.",
+          flow: "1. Über 5 Hürden springen. 2. Im Slalom durch 5 Stangen laufen. 3. Seitlich durch 5 Hütchen laufen. 4. Auf der vierten Seite einen kurzen Sprint absolvieren. Als Richtwert 4 Durchgänge mit je 5 Runden; zwischen den Durchgängen kurz pausieren.",
+          coaching: "Saubere Landungen und kontrollierte Bewegungen. Beim seitlichen Lauf tief bleiben und die Füße nicht kreuzen. Im Slalom eng an den Stangen vorbeilaufen und den Sprint erst nach der letzten Aufgabe starten.",
+          variation: "Abstände der Geräte verändern, die Laufrichtung wechseln oder die Aufgaben mit kurzen Pausen als Staffel durchführen.",
+          material: "5 Hütchen, 5 Stangen und 5 Hürden.",
+          images: [
+            { src: "./u11-parcours-aufbau.png", alt: "Aufbauplan des Parcours als Viereck", caption: "Aufbauplan" },
+            { src: "./bilder/u11-parcours-foto.jpg", alt: "Foto des aufgebauten Parcours als Viereck", caption: "Aufgebauter Parcours" }
+          ],
+          sourceLabel: "Parcours vom Trainer bereitgestellt"
+        },
         {
           id: "passfolge-a-f-torschuss", name: "Passfolge A–F mit Dribbling und Torschuss",
           goal: "Passgenauigkeit, Ballmitnahme, Bewegung nach dem Pass, Dribbling und Torabschluss miteinander verbinden.",
@@ -4143,11 +4157,12 @@ function pickRandomTraining(list, unit){
       target.innerHTML = '<p class="tpd-empty-state">Für diese Phase sind derzeit keine Übungen hinterlegt.</p>';
       return;
     }
-    const imageMarkup = activity.image ? `
+    const imageItems = Array.isArray(activity.images) ? activity.images : (activity.image ? [{ src: activity.image, alt: activity.imageAlt || activity.name, caption: activity.imageCaption }] : []);
+    const imageMarkup = imageItems.length ? imageItems.map(image => `
       <div class="tpd-activity-image-wrap">
-        <img class="tpd-activity-image" src="${activity.image}" alt="${activity.imageAlt || activity.name}">
-        ${activity.imageCaption ? `<div class="tpd-activity-image-caption">${activity.imageCaption}</div>` : ""}
-      </div>` : "";
+        <img class="tpd-activity-image" src="${image.src}" alt="${image.alt || activity.name}">
+        ${image.caption ? `<div class="tpd-activity-image-caption">${image.caption}</div>` : ""}
+      </div>`).join("") : "";
     const sourceMarkup = activity.sourceUrl
       ? `<div class="tpd-source"><strong>Originalquelle:</strong> ${activity.sourceLabel || "Quelle"}<br><a href="${activity.sourceUrl}" target="_blank" rel="noopener noreferrer">Originalübung und Grafik öffnen ↗</a><div class="tpd-source-note">Die Quelle wird in einem neuen Browser-Tab geöffnet.</div></div>`
       : (activity.sourceLabel ? `<div class="tpd-source"><strong>Bildquelle:</strong> ${activity.sourceLabel}</div>` : "");
@@ -6770,7 +6785,7 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 
 <script>
 (() => {
-  const APP_VERSION = "1.294";
+  const APP_VERSION = "1.295";
   const VERSION_URL = "./version.json";
   let serviceWorkerRegistration = null;
   let reloadStarted = false;
@@ -6930,6 +6945,6 @@ const TIMER_WHISTLE_AUDIO = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAAD
 })();
 </script>
 
-<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.294</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
+<div class="install-hint">SpVgg Erdweg U11 (<a href="./U11-Coach-Versionshistory.md" target="_blank" rel="noopener noreferrer" class="footer-version-link" aria-label="Versionshistory">V1.295</a> by Mike)<br><span id="appVersionStatus" aria-live="polite">Versionsprüfung wird gestartet …</span></div>
 </body>
 </html>
