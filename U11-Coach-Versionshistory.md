@@ -1,3 +1,8 @@
+## V1.295
+- Den **„Parcours als Viereck“** als auswählbare Übung in der Aktivierung des Trainingsplans ergänzt.
+- Aufbauplan und Foto sowie Aufbau, Ablauf, Coachingpunkte und Variationen eingebunden, damit der Parcours später leichter angepasst werden kann.
+- Die Passübung bleibt ebenfalls auswählbar; interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.295** synchronisiert.
+
 ## V1.294
 - Datum der Dachau Hallenmasters in der Hallenturnier-Übersicht und auf der Turnierseite auf **16.01.2027** korrigiert.
 - Interne Versionskennung, Fußzeile, `version.json` und Service-Worker-Cache auf **V1.294** synchronisiert.
